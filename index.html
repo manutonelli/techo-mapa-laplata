@@ -247,7 +247,7 @@ dialog.big{width:min(1100px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
 <input type="file" id="fGeo" accept=".kml,.geojson,.json" hidden>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.min.js"></script>
-<script src="config.js"></script>
+<script>document.write('<script src="config.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 {
 const $=s=>document.querySelector(s);
