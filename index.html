@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa TECHO La Plata</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de trabajo de voluntariado, clara y amable.
+   IDEA: la carpeta de relevamiento de la sede: mapa grande + fichas de cada barrio y construcción.
+   PICTURE: el mapa ocupa la mayor parte de la pantalla; el panel es la ficha.
+   COLOUR/TYPE: celeste institucional #0092dd, tinta azul noche, fondo blanco; Nunito Sans.
+   LAYOUT: panel a la izquierda (abajo en celular), mapa a la derecha. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1a26);--panel:light-dark(#f3f8fc,#132332);--ink:light-dark(#0b2540,#e8f1f8);--mute:light-dark(#4f6578,#9fb3c4);--line:light-dark(#d6e3ee,#24384a);--pri:#0092dd;--pri-ink:#fff;--warn:#c0392b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--pri);color:#fff;flex-wrap:wrap}
+header h1{font-size:20px;line-height:1.1;margin:0;font-weight:800;flex:1}
+header h1 small{display:block;font-weight:600;font-size:13px;opacity:.85}
+.menu{position:relative}
+.menu summary{list-style:none;cursor:pointer;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.16);font-weight:700;min-height:44px}
+.menu summary::-webkit-details-marker{display:none}
+.menu div{position:absolute;right:0;top:calc(100% + 6px);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;width:290px;z-index:2000}
+.menu div button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:10px 12px;border-radius:8px;cursor:pointer}
+.menu div button:hover{background:var(--panel)}
+.menu div small{display:block;color:var(--mute);font-size:13px}
+.app{flex:1;display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);min-height:0}
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;gap:4px;padding:10px 12px 0}
+.tabs button{flex:1;border:0;background:none;font:inherit;font-weight:700;color:var(--mute);padding:10px;border-bottom:3px solid transparent;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--pri)}
+#body{overflow:auto;padding:14px 14px 30px;flex:1}
+#mapwrap{position:relative;min-height:0}
+#map{position:absolute;inset:0}
+.btn{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 14px;min-height:44px;cursor:pointer}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.btn.danger{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{min-height:34px;padding:4px 10px;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.bar .pri{flex:1}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.row{display:flex;gap:10px;align-items:center;width:100%;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.row b{display:block;font-size:17px}
+.row small,.meta{color:var(--mute);font-size:14px}
+.dot{width:16px;height:16px;border-radius:5px;flex:none}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.empty{color:var(--mute);background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:16px}
+.empty b{color:var(--ink)}
+.back{background:none;border:0;color:var(--pri);font:inherit;font-weight:700;padding:6px 0;cursor:pointer;min-height:40px}
+h2{font-size:24px;line-height:1.1;margin:4px 0 2px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.stats div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.stats b{display:block;font-size:26px;line-height:1.1}
+.stats span{font-size:13px;color:var(--mute)}
+.viv{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.viv li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px}
+.viv .acts{grid-column:2;margin-top:2px}
+.num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);background:var(--c,#0092dd)}
+.out{color:var(--warn);font-size:13px;font-weight:700}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+#modebar{position:absolute;z-index:1000;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3);width:max-content;max-width:calc(100% - 24px);flex-wrap:wrap}
+#modebar[hidden]{display:none}
+#modebar span{flex:1 1 220px;font-size:15px}
+#modebar .btn{min-height:38px}
+.crosshair{cursor:crosshair!important}
+.blabel{background:rgba(255,255,255,.88);border:0;box-shadow:none;font:700 12px "Nunito Sans",sans-serif;color:#0b2540;padding:2px 6px;border-radius:6px}
+.blabel::before{display:none}
+.leaflet-popup-content{font:14px/1.45 "Nunito Sans",sans-serif;margin:12px 14px}
+.leaflet-popup-content b{font-size:15px}
+.leaflet-popup-content .btn{margin-top:8px}
+dialog{border:0;border-radius:16px;padding:0;width:min(440px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(11,37,64,.45)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog h3{margin:0;font-size:21px}
+dialog p{margin:0;color:var(--mute)}
+label{display:grid;gap:4px;font-weight:700;font-size:14px}
+label small{font-weight:400;color:var(--mute)}
+input,select,textarea{font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+input[type=color]{padding:4px;height:44px}
+textarea{min-height:80px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dact{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:3000;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:760px){body{overflow:auto;height:auto}.app{display:flex;flex-direction:column-reverse}#mapwrap{height:58vh;flex:none}aside{border-right:0}#body{overflow:visible}header h1{font-size:18px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>TECHO La Plata<small>Mapa de barrios y construcciones · <span id="st">Cargando…</span></small></h1>
+  <button class="btn" style="background:rgba(255,255,255,.16);color:#fff;border:0" data-act="reload">Actualizar</button>
+  <details class="menu" id="menu"><summary>Datos y respaldo</summary>
+    <div>
+      <button data-act="dlJson">Descargar respaldo<small>Archivo .json con todo lo cargado</small></button>
+      <button data-act="upJson">Cargar respaldo<small>Suma un .json a lo que ya tenés</small></button>
+      <button data-act="dlKml">Exportar para Google My Maps<small>Archivo .kml con barrios y viviendas</small></button>
+      <button data-act="impB">Importar barrios<small>.kml de My Maps o .geojson</small></button>
+    </div>
+  </details>
+</header>
+<main class="app">
+  <aside>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="t-barrios" data-act="tab" data-id="barrios">Barrios</button>
+      <button role="tab" id="t-cons" data-act="tab" data-id="cons">Construcciones</button>
+    </div>
+    <div id="body"></div>
+  </aside>
+  <div id="mapwrap"><div id="map"></div><div id="modebar" hidden></div></div>
+</main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="fJson" accept=".json,application/json" hidden>
+<input type="file" id="fGeo" accept=".kml,.geojson,.json" hidden>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='techo-lp-mapa-v1';
+const COLORS=['#0092dd','#e4572e','#2a9d5c','#8e44ad','#f2a541','#d6336c','#1b998b','#5c6b73'];
+const okColor=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#0092dd';
+const num=v=>Math.max(0,parseInt(v,10)||0);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const byId=(a,id)=>a.find(x=>x.id===id);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?m[3]+'/'+m[2]+'/'+m[1]:'Sin fecha'};
+const personas=v=>num(v.adultos)+num(v.menores);
+const plural=(n,s,p)=>n+' '+(n===1?s:p);
+
+/* ---------- datos ---------- */
+function clean(raw){
+  const okPt=p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1]);
+  const barrios=(raw&&Array.isArray(raw.barrios)?raw.barrios:[]).filter(b=>b&&Array.isArray(b.coords)&&b.coords.filter(okPt).length>=3)
+    .map(b=>({id:String(b.id||uid()),nombre:String(b.nombre||'Barrio sin nombre'),notas:String(b.notas||''),color:okColor(b.color),coords:b.coords.filter(okPt).map(p=>[+p[0],+p[1]])}));
+  const cons=(raw&&Array.isArray(raw.cons)?raw.cons:[]).filter(c=>c&&c.barrioId)
+    .map(c=>({id:String(c.id||uid()),barrioId:String(c.barrioId),fecha:String(c.fecha||''),nombre:String(c.nombre||''),notas:String(c.notas||''),
+      viviendas:(Array.isArray(c.viviendas)?c.viviendas:[]).filter(v=>v&&v.lat!==''&&v.lng!==''&&isFinite(v.lat)&&isFinite(v.lng))
+        .map(v=>({id:String(v.id||uid()),jefe:String(v.jefe||''),adultos:num(v.adultos),menores:num(v.menores),detalle:String(v.detalle||''),lat:+v.lat,lng:+v.lng}))}));
+  return {barrios,cons};
+}
+/* Si la página la sirve Google Apps Script, los datos viven en la planilla; si se abre como archivo suelto, en este navegador. */
+const GAS=typeof google!=='undefined'&&!!(google.script&&google.script.run);
+const call=(fn,...args)=>new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+const parseJ=s=>{try{return typeof s==='string'?JSON.parse(s):s}catch(e){return []}};
+const bRow=b=>({id:b.id,nombre:b.nombre,color:b.color,notas:b.notas,coords:JSON.stringify(b.coords.map(p=>[+p[0].toFixed(7),+p[1].toFixed(7)]))});
+const cRow=c=>({id:c.id,barrioId:c.barrioId,fecha:c.fecha,nombre:c.nombre,notas:c.notas});
+const vRow=(c,v)=>({id:v.id,consId:c.id,jefe:v.jefe,adultos:v.adultos,menores:v.menores,detalle:v.detalle,lat:v.lat,lng:v.lng});
+const fromRows=d=>clean({barrios:(d.barrios||[]).map(b=>({...b,coords:parseJ(b.coords)})),cons:(d.construcciones||[]).map(c=>({...c,viviendas:(d.viviendas||[]).filter(v=>v.consId===c.id)}))});
+const toRows=s=>({barrios:s.barrios.map(bRow),construcciones:s.cons.map(cRow),viviendas:s.cons.flatMap(c=>c.viviendas.map(v=>vRow(c,v)))});
+let S={barrios:[],cons:[]},pending=0;
+if(!GAS){try{S=clean(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}}
+const status=t=>{$('#st').textContent=t};
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar en este navegador. Descargá un respaldo.')}}
+function sync(fn,...args){
+  if(!GAS)return saveLocal();
+  pending++;status('Guardando…');
+  call(fn,...args).then(()=>{if(--pending===0)status('Guardado en la planilla')})
+    .catch(err=>{pending--;status('Error al guardar');toast('No se pudo guardar: '+((err&&err.message)||err)+'. Vuelvo a cargar los datos.');reload()});
+}
+const hora=()=>new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
+async function reload(fit){
+  if(!GAS)return;
+  try{const d=await call('getAll');
+    if(pending||mode||$('#dlg').open)return;
+    S=fromRows(d);if(sel&&!byId(S.cons,sel))sel=null;
+    drawMap();render();if(fit)fitAll();status('Al día · '+hora());
+  }catch(e){status('Sin conexión con la planilla')}
+}
+
+let tab='barrios',sel=null,mode=null,editLayer=null;
+
+/* ---------- mapa ---------- */
+const map=L.map('map').setView([-34.9214,-57.9545],13);
+const calles=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap · © CARTO'}).addTo(map);
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'Imágenes © Esri'});
+L.control.layers({'Calles':calles,'Satélite':sat},null,{position:'topright',collapsed:false}).addTo(map);
+const gB=L.layerGroup().addTo(map),gV=L.layerGroup().addTo(map);
+let bLayers={};
+map.pm.setLang('es');
+map.pm.setGlobalOptions({allowSelfIntersection:false,snappable:true,templineStyle:{color:'#0092dd'},hintlineStyle:{color:'#0092dd',dashArray:'5,5'},pathOptions:{color:'#0092dd'}});
+
+function inside(lat,lng,poly){let ins=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const yi=poly[i][0],xi=poly[i][1],yj=poly[j][0],xj=poly[j][1];if((yi>lat)!==(yj>lat)&&lng<(xj-xi)*(lat-yi)/(yj-yi)+xi)ins=!ins}return ins}
+const barrioOf=c=>byId(S.barrios,c.barrioId);
+const isOut=(c,v)=>{const b=barrioOf(c);return b?!inside(v.lat,v.lng,b.coords):false};
+
+function drawMap(){
+  gB.clearLayers();gV.clearLayers();bLayers={};
+  const selC=sel&&byId(S.cons,sel);
+  S.barrios.forEach(b=>{
+    const on=!selC||selC.barrioId===b.id;
+    const p=L.polygon(b.coords,{color:b.color,weight:on?3:1.5,opacity:on?1:.5,fillOpacity:on?.18:.06}).addTo(gB);
+    p.bindTooltip(esc(b.nombre),{permanent:true,direction:'center',className:'blabel'});
+    p.on('click',e=>{if(mode)return;const cs=S.cons.filter(c=>c.barrioId===b.id);
+      L.popup().setLatLng(e.latlng).setContent(`<b>${esc(b.nombre)}</b><br>${plural(cs.length,'construcción','construcciones')}${b.notas?'<br><span class="meta">'+esc(b.notas)+'</span>':''}<br><button class="btn sm pri" data-act="newC" data-id="${esc(b.id)}">+ Nueva construcción acá</button>`).openOn(map)});
+    bLayers[b.id]=p;
+  });
+  S.cons.forEach(c=>{
+    if(selC&&c.id!==selC.id)return;
+    const col=okColor((barrioOf(c)||{}).color);
+    c.viviendas.forEach((v,i)=>{
+      const m=L.marker([v.lat,v.lng],{draggable:!!selC&&!mode,icon:L.divIcon({className:'',html:`<span class="num" style="--c:${col}">${i+1}</span>`,iconSize:[28,28],iconAnchor:[14,14],popupAnchor:[0,-12]})});
+      m.bindPopup(`<b>${esc(v.jefe)}</b><br>${plural(num(v.adultos),'adulto','adultos')} · ${plural(num(v.menores),'menor','menores')}${v.detalle?'<br>'+esc(v.detalle):''}<br><span class="meta">${esc((barrioOf(c)||{}).nombre||'')} · ${fmtDate(c.fecha)}</span>${selC?'<br><span class="meta">Podés arrastrar el punto para corregirlo.</span>':'<br><button class="btn sm" data-act="openC" data-id="'+esc(c.id)+'">Ver construcción</button>'}`);
+      m.on('dragend',()=>{const ll=m.getLatLng();v.lat=ll.lat;v.lng=ll.lng;sync('upsert','viviendas',vRow(c,v));render()});
+      m.addTo(gV);
+    });
+  });
+}
+function fitAll(){const ls=Object.values(bLayers);if(ls.length)map.fitBounds(L.featureGroup(ls).getBounds(),{padding:[30,30],maxZoom:17})}
+function fitCons(c){const pts=c.viviendas.map(v=>[v.lat,v.lng]);const b=barrioOf(c);if(b)pts.push(...b.coords);if(pts.length)map.fitBounds(L.latLngBounds(pts),{padding:[40,40],maxZoom:18})}
+
+/* ---------- modos ---------- */
+function setMode(m,text,btns){
+  mode=m;map.closePopup();
+  const bar=$('#modebar');bar.hidden=false;
+  bar.innerHTML=`<span>${text}</span>`+btns.map(b=>`<button class="btn sm ${b.pri?'pri':''}" data-act="${b.act}">${b.t}</button>`).join('');
+}
+function endMode(){
+  if(mode==='draw')map.pm.disableDraw();
+  if(editLayer){editLayer.pm.disable();editLayer=null}
+  map.getContainer().classList.remove('crosshair');
+  mode=null;$('#modebar').hidden=true;drawMap();render();
+}
+map.on('pm:create',async e=>{
+  map.removeLayer(e.layer);
+  const coords=e.layer.getLatLngs()[0].map(p=>[p.lat,p.lng]);
+  endMode();
+  const v=await ask('Nuevo barrio',[{k:'nombre',l:'Nombre del barrio',req:1},{k:'color',l:'Color en el mapa',type:'color'},{k:'notas',l:'Notas',type:'textarea',hint:'Referentes, accesos, lo que sirva'}],{color:COLORS[S.barrios.length%COLORS.length]});
+  if(!v)return;
+  const nb={id:uid(),nombre:v.nombre,color:okColor(v.color),notas:v.notas,coords};S.barrios.push(nb);
+  sync('upsert','barrios',bRow(nb));tab='barrios';drawMap();render();toast('Barrio guardado');
+});
+map.on('click',async e=>{
+  if(mode!=='viv')return;
+  const c=byId(S.cons,sel);if(!c)return endMode();
+  const v=await vivForm('Nueva vivienda',{});
+  if(!v)return;
+  const nv={id:uid(),...v,lat:e.latlng.lat,lng:e.latlng.lng};c.viviendas.push(nv);
+  sync('upsert','viviendas',vRow(c,nv));drawMap();render();
+  toast(isOut(c,{lat:e.latlng.lat,lng:e.latlng.lng})?'Vivienda guardada, pero quedó fuera del barrio':'Vivienda guardada. Hacé clic para ubicar otra.');
+});
+
+/* ---------- diálogo ---------- */
+function ask(title,fields,vals={},ok='Guardar',msg=''){
+  return new Promise(res=>{
+    const d=$('#dlg');let done=false;const fin=r=>{if(done)return;done=true;if(d.open)d.close();res(r)};
+    const fld=f=>{const v=vals[f.k]??'';const req=f.req?' required':'';
+      const inp=f.type==='textarea'?`<textarea name="${f.k}"${req}>${esc(v)}</textarea>`
+        :f.type==='select'?`<select name="${f.k}"${req}>${f.opts.map(o=>`<option value="${esc(o.v)}"${o.v===v?' selected':''}>${esc(o.t)}</option>`).join('')}</select>`
+        :`<input name="${f.k}" type="${f.type||'text'}" value="${esc(v)}"${f.type==='number'?' min="0" inputmode="numeric"':''}${req}>`;
+      return `<label>${esc(f.l)}${f.hint?' <small>'+esc(f.hint)+'</small>':''}${inp}</label>`};
+    const body=fields.map(f=>Array.isArray(f)?`<div class="two">${f.map(fld).join('')}</div>`:fld(f)).join('');
+    d.innerHTML=`<form><h3>${esc(title)}</h3>${msg?'<p>'+esc(msg)+'</p>':''}${body}<div class="dact"><button type="button" class="btn" id="dx">Cancelar</button><button class="btn ${ok==='Borrar'?'danger':'pri'}">${esc(ok)}</button></div></form>`;
+    const f=d.querySelector('form');
+    f.onsubmit=ev=>{ev.preventDefault();const o={};fields.flat().forEach(x=>{const el=f.elements[x.k];o[x.k]=x.type==='number'?num(el.value):el.value.trim()});fin(o)};
+    d.querySelector('#dx').onclick=()=>fin(null);
+    d.oncancel=()=>fin(null);
+    d.showModal();const first=f.querySelector('input,select,textarea');if(first)first.focus();
+  });
+}
+const vivForm=(t,v)=>ask(t,[{k:'jefe',l:'Jefe/a de familia',req:1},[{k:'adultos',l:'Adultos',type:'number',hint:'18 o más'},{k:'menores',l:'Menores',type:'number',hint:'0 a 17'}],{k:'detalle',l:'Composición familiar',type:'textarea',hint:'Quiénes son, edades, discapacidad, embarazo, etc.'}],v);
+const consForm=(t,c)=>ask(t,[{k:'barrioId',l:'Barrio',type:'select',req:1,opts:S.barrios.map(b=>({v:b.id,t:b.nombre}))},{k:'fecha',l:'Fecha de construcción',type:'date',req:1},{k:'nombre',l:'Nombre o etiqueta',hint:'Opcional, ej. "Construcción de invierno"'},{k:'notas',l:'Notas',type:'textarea'}],c);
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3200)}
+
+/* ---------- panel ---------- */
+function render(){
+  $('#t-barrios').setAttribute('aria-selected',tab==='barrios');$('#t-cons').setAttribute('aria-selected',tab==='cons');
+  $('#body').innerHTML=tab==='barrios'?barriosHtml():(sel&&byId(S.cons,sel)?detailHtml(byId(S.cons,sel)):consHtml());
+}
+function barriosHtml(){
+  const items=S.barrios.map(b=>{const cs=S.cons.filter(c=>c.barrioId===b.id);const nv=cs.reduce((a,c)=>a+c.viviendas.length,0);
+    return `<li class="card"><button class="row" data-act="zoomB" data-id="${esc(b.id)}"><span class="dot" style="background:${okColor(b.color)}"></span><span><b>${esc(b.nombre)}</b><small>${plural(cs.length,'construcción','construcciones')} · ${plural(nv,'vivienda','viviendas')}</small></span></button>
+    <div class="acts"><button class="btn sm" data-act="editB" data-id="${esc(b.id)}">Editar forma</button><button class="btn sm" data-act="datosB" data-id="${esc(b.id)}">Datos</button><button class="btn sm danger" data-act="delB" data-id="${esc(b.id)}">Borrar</button></div></li>`}).join('');
+  return `<div class="bar"><button class="btn pri" data-act="newB">+ Dibujar barrio</button><button class="btn" data-act="impB">Importar KML</button></div>`+
+    (S.barrios.length?`<ul class="list">${items}</ul>`:`<div class="empty"><b>Todavía no hay barrios.</b><br>Tocá “Dibujar barrio” y marcá el contorno en el mapa haciendo clic en cada esquina; cerrá el polígono volviendo al primer punto. Si ya lo tenés en Google My Maps, exportalo como .kml e importalo.</div>`)+
+    (GAS?`<p class="note">Todo se guarda en la planilla de Google de la sede. Lo que cargue otra persona aparece al tocar “Actualizar” o solo, cada menos de un minuto.</p>`:`<p class="note">Modo local: los datos se guardan solo en este navegador. Descargá un respaldo seguido desde “Datos y respaldo”.</p>`);
+}
+function consHtml(){
+  const cs=[...S.cons].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+  const items=cs.map(c=>{const b=barrioOf(c)||{};const np=c.viviendas.reduce((a,v)=>a+personas(v),0);
+    return `<li class="card"><button class="row" data-act="openC" data-id="${esc(c.id)}"><span class="dot" style="background:${okColor(b.color)}"></span><span><b>${esc(b.nombre||'Barrio borrado')} · ${fmtDate(c.fecha)}</b><small>${c.nombre?esc(c.nombre)+' · ':''}${plural(c.viviendas.length,'vivienda','viviendas')} · ${plural(np,'persona','personas')}</small></span></button></li>`}).join('');
+  return `<div class="bar"><button class="btn pri" data-act="newC" ${S.barrios.length?'':'disabled'}>+ Nueva construcción</button></div>`+
+    (!S.barrios.length?`<div class="empty"><b>Primero cargá un barrio.</b><br>Cada construcción pertenece a un barrio ya dibujado.</div>`
+    :cs.length?`<ul class="list">${items}</ul>`:`<div class="empty"><b>Todavía no hay construcciones.</b><br>Creá una eligiendo el barrio y la fecha, y después ubicá cada vivienda en el mapa.</div>`);
+}
+function detailHtml(c){
+  const b=barrioOf(c)||{};const col=okColor(b.color);
+  const np=c.viviendas.reduce((a,v)=>a+personas(v),0),nm=c.viviendas.reduce((a,v)=>a+num(v.menores),0);
+  const vs=c.viviendas.map((v,i)=>`<li class="card"><span class="num" style="--c:${col}">${i+1}</span><div><b>${esc(v.jefe)}</b><div class="meta">${plural(num(v.adultos),'adulto','adultos')} · ${plural(num(v.menores),'menor','menores')}</div>${v.detalle?'<div>'+esc(v.detalle)+'</div>':''}${isOut(c,v)?'<div class="out">Está fuera del contorno del barrio</div>':''}</div>
+    <div class="acts"><button class="btn sm" data-act="zoomV" data-id="${esc(v.id)}">Ver</button><button class="btn sm" data-act="editV" data-id="${esc(v.id)}">Editar</button><button class="btn sm danger" data-act="delV" data-id="${esc(v.id)}">Borrar</button></div></li>`).join('');
+  return `<button class="back" data-act="back">← Todas las construcciones</button>
+  <h2>${esc(b.nombre||'Barrio borrado')}</h2><div class="meta">${fmtDate(c.fecha)}${c.nombre?' · '+esc(c.nombre):''}</div>${c.notas?'<p>'+esc(c.notas)+'</p>':''}
+  <div class="stats"><div><b>${c.viviendas.length}</b><span>viviendas</span></div><div><b>${np}</b><span>personas</span></div><div><b>${nm}</b><span>menores</span></div></div>
+  <div class="bar"><button class="btn pri" data-act="addV">+ Ubicar vivienda</button><button class="btn" data-act="editC">Editar datos</button></div>
+  ${c.viviendas.length?`<ol class="viv">${vs}</ol>`:'<div class="empty"><b>Sin viviendas todavía.</b><br>Tocá “Ubicar vivienda” y hacé clic en el mapa donde va cada una.</div>'}
+  <button class="btn danger" data-act="delC">Borrar construcción</button>`;
+}
+
+/* ---------- archivos ---------- */
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function toKml(){
+  const x=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const bs=S.barrios.map(b=>`<Placemark><name>${x(b.nombre)}</name><description>${x(b.notas)}</description><Polygon><outerBoundaryIs><LinearRing><coordinates>${[...b.coords,b.coords[0]].map(p=>p[1]+','+p[0]+',0').join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`).join('');
+  const cs=S.cons.map(c=>`<Folder><name>${x((barrioOf(c)||{}).nombre)} ${fmtDate(c.fecha)}</name>${c.viviendas.map((v,i)=>`<Placemark><name>${i+1}. ${x(v.jefe)}</name><description>${num(v.adultos)} adultos, ${num(v.menores)} menores. ${x(v.detalle)}</description><Point><coordinates>${v.lng},${v.lat},0</coordinates></Point></Placemark>`).join('')}</Folder>`).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>TECHO La Plata</name><Folder><name>Barrios</name>${bs}</Folder>${cs}</Document></kml>`;
+}
+function parseGeo(text){
+  const out=[];const t=text.trim();
+  if(t.startsWith('{')){const g=JSON.parse(t);const feats=g.type==='FeatureCollection'?g.features:[g];
+    feats.forEach(f=>{const geo=f.geometry||f;const nm=(f.properties&&(f.properties.name||f.properties.nombre))||'Barrio importado';
+      const polys=geo.type==='Polygon'?[geo.coordinates]:geo.type==='MultiPolygon'?geo.coordinates:[];
+      polys.forEach(p=>out.push({nombre:String(nm),coords:p[0].map(a=>[a[1],a[0]])}))});
+  }else{const doc=new DOMParser().parseFromString(t,'application/xml');
+    [...doc.getElementsByTagName('Placemark')].forEach(pm=>{const nmEl=pm.getElementsByTagName('name')[0];const nm=nmEl?nmEl.textContent.trim():'Barrio importado';
+      [...pm.getElementsByTagName('Polygon')].forEach(pg=>{const ob=pg.getElementsByTagName('outerBoundaryIs')[0]||pg;const ce=ob.getElementsByTagName('coordinates')[0];if(!ce)return;
+        out.push({nombre:nm,coords:ce.textContent.trim().split(/\s+/).map(s=>s.split(',').map(Number)).filter(a=>a.length>=2&&isFinite(a[0])&&isFinite(a[1])).map(a=>[a[1],a[0]])})})})}
+  return out.map(b=>{const c=b.coords;if(c.length>3&&c[0][0]===c[c.length-1][0]&&c[0][1]===c[c.length-1][1])c.pop();return b}).filter(b=>b.coords.length>=3);
+}
+$('#fJson').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=clean(JSON.parse(await f.text()));
+    d.barrios.forEach(b=>{const i=S.barrios.findIndex(x=>x.id===b.id);i<0?S.barrios.push(b):S.barrios[i]=b});
+    d.cons.forEach(c=>{const i=S.cons.findIndex(x=>x.id===c.id);i<0?S.cons.push(c):S.cons[i]=c});
+    sync('importAll',toRows(d));drawMap();render();fitAll();toast(`Respaldo cargado: ${plural(d.barrios.length,'barrio','barrios')}, ${plural(d.cons.length,'construcción','construcciones')}`);
+  }catch(err){toast('No se pudo leer ese archivo de respaldo')}};
+$('#fGeo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const bs=parseGeo(await f.text());if(!bs.length)return toast('No encontré polígonos en ese archivo. Si es .kmz, exportalo como .kml.');
+    const nbs=bs.map((b,i)=>({id:uid(),nombre:b.nombre,notas:'',color:COLORS[(S.barrios.length+i)%COLORS.length],coords:b.coords}));
+    S.barrios.push(...nbs);sync('importAll',{barrios:nbs.map(bRow)});tab='barrios';drawMap();render();fitAll();toast(`${plural(bs.length,'barrio importado','barrios importados')}`);
+  }catch(err){toast('No se pudo leer ese archivo')}};
+
+/* ---------- acciones ---------- */
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const a=t.dataset.act,id=t.dataset.id;const c=sel&&byId(S.cons,sel);
+  if(t.closest('.menu'))$('#menu').open=false;
+  if(mode&&!['cancel','saveEdit'].includes(a))return toast('Terminá o cancelá lo que estás haciendo en el mapa');
+  switch(a){
+    case 'tab':tab=id;if(id==='barrios')sel=null;drawMap();render();break;
+    case 'newB':setMode('draw','Hacé clic en cada esquina del barrio y cerrá en el primer punto.',[{act:'cancel',t:'Cancelar'}]);map.pm.enableDraw('Polygon');break;
+    case 'cancel':endMode();break;
+    case 'zoomB':if(bLayers[id])map.fitBounds(bLayers[id].getBounds(),{padding:[30,30]});break;
+    case 'editB':{const l=bLayers[id];if(!l)break;map.fitBounds(l.getBounds(),{padding:[30,30]});setMode('edit','Arrastrá los vértices para corregir el contorno.',[{act:'cancel',t:'Cancelar'},{act:'saveEdit',t:'Guardar',pri:1}]);editLayer=l;l.pm.enable({allowSelfIntersection:false});editLayer._bid=id;break}
+    case 'saveEdit':{const b=byId(S.barrios,editLayer&&editLayer._bid);if(b){b.coords=editLayer.getLatLngs()[0].map(p=>[p.lat,p.lng]);sync('upsert','barrios',bRow(b));toast('Contorno actualizado')}endMode();break}
+    case 'datosB':{const b=byId(S.barrios,id);const v=await ask('Datos del barrio',[{k:'nombre',l:'Nombre',req:1},{k:'color',l:'Color',type:'color'},{k:'notas',l:'Notas',type:'textarea'}],b);if(v){Object.assign(b,v,{color:okColor(v.color)});sync('upsert','barrios',bRow(b));drawMap();render()}break}
+    case 'delB':{const b=byId(S.barrios,id);const n=S.cons.filter(x=>x.barrioId===id).length;
+      if(await ask('¿Borrar '+b.nombre+'?',[],{},'Borrar',n?`También se borran sus ${plural(n,'construcción','construcciones')} con todas las viviendas.`:'No tiene construcciones cargadas.')){S.barrios=S.barrios.filter(x=>x.id!==id);S.cons=S.cons.filter(x=>x.barrioId!==id);sync('remove','barrios',id);drawMap();render()}break}
+    case 'newC':{const v=await consForm('Nueva construcción',{barrioId:id||(S.barrios[0]||{}).id,fecha:today()});if(!v)break;const nc={id:uid(),...v,viviendas:[]};S.cons.push(nc);sync('upsert','construcciones',cRow(nc));map.closePopup();tab='cons';sel=nc.id;drawMap();render();fitCons(nc);break}
+    case 'openC':map.closePopup();tab='cons';sel=id;drawMap();render();fitCons(byId(S.cons,id));break;
+    case 'back':sel=null;drawMap();render();break;
+    case 'editC':{const v=await consForm('Editar construcción',c);if(v){Object.assign(c,v);sync('upsert','construcciones',cRow(c));drawMap();render()}break}
+    case 'delC':if(await ask('¿Borrar esta construcción?',[],{},'Borrar',`Se borran también sus ${plural(c.viviendas.length,'vivienda','viviendas')}.`)){S.cons=S.cons.filter(x=>x.id!==c.id);sel=null;sync('remove','construcciones',c.id);drawMap();render()}break;
+    case 'addV':setMode('viv','Hacé clic en el mapa donde va cada vivienda.',[{act:'cancel',t:'Listo'}]);map.getContainer().classList.add('crosshair');break;
+    case 'zoomV':{const v=byId(c.viviendas,id);map.setView([v.lat,v.lng],19);break}
+    case 'editV':{const v=byId(c.viviendas,id);const r=await vivForm('Editar vivienda',v);if(r){Object.assign(v,r);sync('upsert','viviendas',vRow(c,v));drawMap();render()}break}
+    case 'delV':{const v=byId(c.viviendas,id);if(await ask('¿Borrar la vivienda de '+v.jefe+'?',[],{},'Borrar')){c.viviendas=c.viviendas.filter(x=>x.id!==id);sync('remove','viviendas',id);drawMap();render()}break}
+    case 'dlJson':download('techo-la-plata-respaldo-'+today()+'.json',JSON.stringify(S,null,1),'application/json');break;
+    case 'upJson':$('#fJson').click();break;
+    case 'dlKml':download('techo-la-plata-'+today()+'.kml',toKml(),'application/vnd.google-earth.kml+xml');break;
+    case 'impB':$('#fGeo').click();break;
+    case 'reload':GAS?reload():toast('Modo local: los datos están solo en este navegador');break;
+  }
+},true);
+drawMap();render();fitAll();
+if(GAS){status('Cargando datos…');$('#body').innerHTML='<div class="empty">Cargando datos de la planilla…</div>';reload(true);setInterval(()=>{if(!document.hidden)reload()},45000)}
+else status('Modo local (solo este navegador)');
+}
+</script>
+</body>
+</html>
