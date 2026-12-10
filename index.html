@@ -20,7 +20,12 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Montserrat",system-ui,sans-serif;overflow:hidden}
-.app{height:100dvh;display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr)}
+.app{height:100dvh;display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);transition:grid-template-columns .25s ease}
+.pc .app{grid-template-columns:0px minmax(0,1fr)}
+.pc aside{visibility:hidden;overflow:hidden}
+#ptog{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:1002;width:30px;height:64px;border:0;border-radius:0 14px 14px 0;background:var(--pri);color:#fff;font:700 26px/1 var(--tf);cursor:pointer;box-shadow:3px 0 12px rgba(0,40,80,.25);display:grid;place-items:center;padding:0 0 4px}
+#ptog:hover{background:var(--azul)}
+.pc #ptog span{display:inline-block;transform:scaleX(-1)}
 aside{background:var(--panel);display:flex;flex-direction:column;min-height:0;box-shadow:4px 0 24px rgba(0,40,80,.12);z-index:1001;position:relative}
 .grab{display:none}
 .hero{position:relative;color:#fff;background:linear-gradient(90deg,var(--pri) 40%,rgba(0,146,221,.35) 75%,rgba(0,146,221,0)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92'%3E%3Crect width='92' height='92' fill='%23005ca9'/%3E%3Cg fill='%230092dd'%3E%3Cpath transform='translate(10 10) rotate(-30 13 13)' d='M13 0 26 13 20 13 20 26 6 26 6 13 0 13Z'/%3E%3Cpath transform='translate(56 56) rotate(-30 13 13)' d='M13 0 26 13 20 13 20 26 6 26 6 13 0 13Z'/%3E%3Cpath transform='translate(56 10) rotate(-30 13 13)' d='M13 0 26 13 20 13 20 26 6 26 6 13 0 13Z' opacity='.55'/%3E%3Cpath transform='translate(10 56) rotate(-30 13 13)' d='M13 0 26 13 20 13 20 26 6 26 6 13 0 13Z' opacity='.55'/%3E%3C/g%3E%3C/svg%3E") var(--azul);padding:16px 20px 18px;flex:none}
@@ -155,11 +160,13 @@ dialog.big{width:min(1100px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
 #cro [data-k=it]{cursor:move}#cro .selr{fill:none;stroke:var(--ama);stroke-width:.25}
 .isel{display:grid;gap:8px;margin-top:8px}
 @media(max-width:800px){.terg{grid-template-columns:minmax(0,1fr)}.terc{order:-1}}
-@media(prefers-reduced-motion:reduce){#toast,aside{transition:none!important}}
+@media(prefers-reduced-motion:reduce){#toast,aside,.app{transition:none!important}}
 /* ---------- celular: mapa completo + hoja deslizable ---------- */
 @media(max-width:760px){
   .app{display:block}
   #mapwrap{position:fixed;inset:0}
+  #ptog{display:none}
+  .pc aside{visibility:visible}
   aside{position:fixed;left:0;right:0;bottom:0;height:var(--sh);border-radius:24px 24px 0 0;overflow:hidden;box-shadow:0 -10px 30px rgba(0,40,80,.22);transition:height .25s ease}
   aside.drag{transition:none}
   .grab{display:block;position:absolute;left:0;right:0;top:0;height:22px;z-index:3;cursor:grab;touch-action:none}
@@ -205,7 +212,7 @@ dialog.big{width:min(1100px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
     </div>
     <div id="body"></div>
   </aside>
-  <div id="mapwrap"><div id="map"></div><div id="modebar" hidden></div><div id="fabs"></div></div>
+  <div id="mapwrap"><div id="map"></div><button id="ptog" type="button" aria-label="Contraer el panel" title="Contraer el panel"><span>‹</span></button><div id="modebar" hidden></div><div id="fabs"></div></div>
 </main>
 <dialog id="dlg"></dialog>
 <dialog id="ter" class="big"></dialog>
@@ -805,6 +812,10 @@ document.addEventListener('click',async e=>{
 },true);
 setSheet('half');document.addEventListener('input',e=>{if(e.target.id!=='detq')return;detQ=e.target.value;const pos=e.target.selectionStart;render();drawMap();const el=$('#detq');if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(x){}}});
 document.addEventListener('change',e=>{if(e.target.id!=='detb')return;detB=e.target.value;render();drawMap()});
+{const tog=$('#ptog');const apply=c=>{document.body.classList.toggle('pc',c);tog.setAttribute('aria-label',c?'Mostrar el panel':'Contraer el panel');tog.title=tog.getAttribute('aria-label');try{localStorage.setItem('techo-lp-panel',c?'0':'1')}catch(e){}
+    setTimeout(()=>{if(map.invalidateSize)map.invalidateSize()},300)};
+  let c0=false;try{c0=localStorage.getItem('techo-lp-panel')==='0'}catch(e){}if(!mobile())apply(c0);
+  tog.onclick=()=>apply(!document.body.classList.contains('pc'))}
 drawMap();render();fitAll();
 if(GAS){status('Cargando datos…');$('#body').innerHTML='<div class="empty">Cargando datos de la planilla…</div>';reload(true);setInterval(()=>{if(!document.hidden&&clave&&!$('#dlg').open)reload()},45000)}
 else status('Modo local (solo este navegador)');
