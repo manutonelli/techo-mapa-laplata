@@ -841,8 +841,8 @@ document.addEventListener('click',async e=>{
       c.escuelas=c.escuelas.filter(x=>x.id!==id);c.equipo.forEach(q=>{if(q.escuelaId===id)q.escuelaId=''});
       c.viviendas.forEach(v=>{if(v.escuelaId===id){v.escuelaId='';sync('upsert','viviendas',vRow(c,v))}});
       sync('upsert','construcciones',cRow(c));drawMap();render();break}
-    case 'addP':{const v=await ask('Agregar al equipo',[{k:'rol',l:'Rol',type:'select',opts:ROLES.map(r=>({v:r,t:r}))},{k:'nombres',l:'Nombre o nombres',req:1,hint:'Separá con comas para cargar varias personas'},...(c.escuelas.length?[{k:'escuelaId',l:'Escuela',type:'select',opts:escOpts(c,'Toda la construcción')}]:[])],{rol:'Monitor/a'},'Agregar');
-      if(!v)break;v.nombres.split(/[,;\n]+/).map(n=>n.trim()).filter(Boolean).forEach(n=>c.equipo.push({id:uid(),nombre:n,rol:v.rol,escuelaId:v.escuelaId||''}));
+    case 'addP':{const v=await ask('Agregar al equipo',[{k:'rol',l:'Rol',type:'select',opts:ROLES.map(r=>({v:r,t:r}))},{k:'nombres',l:'Nombre',req:1,hint:'Una persona por vez'},...(c.escuelas.length?[{k:'escuelaId',l:'Escuela',type:'select',opts:escOpts(c,'Toda la construcción')}]:[])],{rol:'Monitor/a'},'Agregar');
+      if(!v)break;c.equipo.push({id:uid(),nombre:v.nombres,rol:v.rol,escuelaId:v.escuelaId||''});
       sync('upsert','construcciones',cRow(c));render();break}
     case 'editP':{const q=byId(c.equipo,id);const v=await ask('Editar persona',[{k:'nombre',l:'Nombre',req:1},{k:'rol',l:'Rol',type:'select',opts:ROLES.map(r=>({v:r,t:r}))},...(c.escuelas.length?[{k:'escuelaId',l:'Escuela',type:'select',opts:escOpts(c,'Toda la construcción')}]:[])],q);
       if(v){q.nombre=v.nombre;q.rol=v.rol;q.escuelaId=v.escuelaId||'';sync('upsert','construcciones',cRow(c));render()}break}
