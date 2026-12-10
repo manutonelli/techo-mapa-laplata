@@ -113,6 +113,8 @@ h4{margin:14px 0 6px;font:600 14px var(--tf);color:var(--mute)}
 .num.ok{box-shadow:0 0 0 3px var(--ver),0 1px 4px rgba(0,0,0,.4)}
 .acopio{display:block;background:var(--ink);color:#fff;font:600 13px var(--tf);padding:4px 8px;border-radius:8px;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .poi{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--c);color:#fff;font:700 14px var(--tf);border:2.5px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35);flex:none}
+.pois{margin-top:10px;border-top:1.5px dashed var(--line);padding-top:4px}.pois .sech{margin:4px 0 6px}.pois .sech h3{font-size:15px}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.plist li{display:flex;gap:6px;align-items:center}.plist .row{flex:1;min-width:0}.plist small{display:block;color:var(--mute);font-size:12.5px}
 .poi.sm{width:20px;height:20px;border-radius:6px;font-size:11px;border-width:1.5px;display:inline-grid;margin-right:6px;vertical-align:-4px;box-shadow:none}
 .det{display:block;width:20px;height:20px;background:var(--c);border:3px solid #fff;border-radius:5px;transform:rotate(45deg);box-shadow:0 1px 5px rgba(0,0,0,.35);flex:none;margin:2px}
 .filt{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;margin:8px 0 4px}
@@ -220,7 +222,6 @@ dialog.big{width:min(1100px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
       <button role="tab" id="t-barrios" data-act="tab" data-id="barrios">Barrios</button>
       <button role="tab" id="t-det" data-act="tab" data-id="det">Detección</button>
       <button role="tab" id="t-cons" data-act="tab" data-id="cons">Construcciones</button>
-      <button role="tab" id="t-poi" data-act="tab" data-id="poi">Puntos</button>
     </div>
     <div id="body"></div>
   </aside>
@@ -248,7 +249,8 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const fmtDate=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?m[3]+'/'+m[2]+'/'+m[1]:'Sin fecha'};
 const personas=v=>num(v.adultos)+num(v.menores);
 const plural=(n,s,p)=>n+' '+(n===1?s:p);
-const POIT=[{n:'Asamblea',c:'#954b97',s:'A'},{n:'Encuentro con vecinos',c:'#f088b6',s:'V'},{n:'Encuentro con el chofer',c:'#2fac66',s:'C'},{n:'Negocio de interés',c:'#fdc533',s:'N'},{n:'Otro',c:'#5c6670',s:'+'}];
+const POIT=[{n:'Punto de asamblea',c:'#954b97',s:'A'},{n:'Parada de micro',c:'#005ca9',s:'M'},{n:'Punto de encuentro con chofer',c:'#2fac66',s:'C'},{n:'Otro',c:'#5c6670',s:'+'}];
+const POIOLD={'Asamblea':'Punto de asamblea','Encuentro con el chofer':'Punto de encuentro con chofer'};
 const poiT=n=>POIT.find(t=>t.n===n)||POIT[POIT.length-1];
 const ROLES=['Jefe/a de trabajo','Jefe/a de escuela','Monitor/a','Logística','Intendencia','Referente de modalidad','Otro'];
 const TRABAS=['Calle cortada','Calle inundada','Calle complicada / barro','Otra'];
@@ -291,7 +293,7 @@ function clean(raw){
   const dets=(raw&&Array.isArray(raw.dets)?raw.dets:[]).filter(d=>d&&d.lat!==''&&d.lng!==''&&isFinite(d.lat)&&isFinite(d.lng))
     .map(d=>({id:String(d.id||uid()),barrioId:String(d.barrioId||''),jefe:String(d.jefe||''),telefono:String(d.telefono||''),direccion:String(d.direccion||''),visita1:String(d.visita1||''),visita2:String(d.visita2||''),consId:String(d.consId||''),viviendaId:String(d.viviendaId||''),notas:String(d.notas||''),noAsig:String(d.noAsig||d.noAsignada||''),motivo:String(d.motivo||''),lat:+d.lat,lng:+d.lng}));
   const pois=(raw&&Array.isArray(raw.pois)?raw.pois:[]).filter(d=>d&&d.lat!==''&&d.lng!==''&&isFinite(d.lat)&&isFinite(d.lng))
-    .map(d=>({id:String(d.id||uid()),tipo:POIT.some(t=>t.n===d.tipo)?d.tipo:'Otro',nombre:String(d.nombre||''),barrioId:String(d.barrioId||''),fecha:String(d.fecha||''),hora:String(d.hora||''),contacto:String(d.contacto||''),notas:String(d.notas||''),lat:+d.lat,lng:+d.lng}));
+    .map(d=>({id:String(d.id||uid()),tipo:POIT.some(t=>t.n===d.tipo)?d.tipo:POIOLD[d.tipo]||'Otro',nombre:String(d.nombre||''),barrioId:String(d.barrioId||''),fecha:String(d.fecha||''),hora:String(d.hora||''),contacto:String(d.contacto||''),notas:String(d.notas||''),lat:+d.lat,lng:+d.lng}));
   return {barrios,cons,dets,pois};
 }
 /* Con config.js apuntando a la URL de Apps Script, los datos viven en la planilla compartida; sin eso, solo en este navegador. */
@@ -354,7 +356,7 @@ const sat=esri('World_Imagery',{attribution:'Imágenes © Esri'});
 const satCalles=L.layerGroup([esri('World_Imagery',{attribution:'Imágenes © Esri'}),esri('Reference/World_Transportation'),esri('Reference/World_Boundaries_and_Places')]).addTo(map);
 L.control.layers({'Calles':calles,'Satélite':sat,'Satélite con calles':satCalles},null,{position:'topright',collapsed:matchMedia('(max-width:760px)').matches}).addTo(map);
 const gB=L.layerGroup().addTo(map),gL=L.layerGroup().addTo(map),gV=L.layerGroup().addTo(map);
-let sub='resumen',rutaK=null,drawFor=null,poiF='todos',detFilter='todas',detB='',detQ='';
+let sub='resumen',rutaK=null,drawFor=null,poiBar='',detFilter='todas',detB='',detQ='';
 const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const detMatch=d=>(detFilter==='todas'||detEstado(d)===detFilter)&&(!detB||(detB==='-'?!byId(S.barrios,d.barrioId):d.barrioId===detB))&&(!detQ||norm(d.jefe).includes(norm(detQ)));
 let bLayers={};
@@ -383,9 +385,9 @@ function drawMap(){
       L.popup().setLatLng(e.latlng).setContent(`<b>${esc(b.nombre)}</b><br>${plural(cs.length,'construcción','construcciones')}${b.notas?'<br><span class="meta">'+esc(b.notas)+'</span>':''}<br><button class="btn sm pri" data-act="newC" data-id="${esc(b.id)}">+ Nueva construcción acá</button>`).openOn(map)});
     bLayers[b.id]=p;
   });
-  S.pois.forEach(q=>{if(tab==='poi'&&poiF!=='todos'&&q.tipo!==poiF)return;const t=poiT(q.tipo);
-    const m=L.marker([q.lat,q.lng],{draggable:tab==='poi'&&!mode,zIndexOffset:500,icon:L.divIcon({className:'',html:`<span class="poi" style="--c:${t.c}">${t.s}</span>`,iconSize:[28,28],iconAnchor:[14,14],popupAnchor:[0,-12]})});
-    m.bindPopup(`<b>${esc(q.nombre||q.tipo)}</b><br>${esc(q.tipo)}${q.fecha?'<br>'+esc(fmtDate(q.fecha))+(q.hora?' · '+esc(q.hora)+' h':''):''}${q.contacto?'<br>'+esc(q.contacto):''}${q.notas?'<br>'+esc(q.notas):''}<br><button class="btn sm" data-act="editP2" data-id="${esc(q.id)}">Editar</button>`);
+  S.pois.forEach(q=>{const t=poiT(q.tipo);
+    const m=L.marker([q.lat,q.lng],{draggable:tab==='barrios'&&!mode,zIndexOffset:500,icon:L.divIcon({className:'',html:`<span class="poi" style="--c:${t.c}">${t.s}</span>`,iconSize:[28,28],iconAnchor:[14,14],popupAnchor:[0,-12]})});
+    m.bindPopup(`<b>${esc(q.nombre||q.tipo)}</b>${q.nombre?'<br>'+esc(q.tipo):''}${(b=>b?'<br>'+esc(b.nombre):'')(byId(S.barrios,q.barrioId))}${q.notas?'<br>'+esc(q.notas):''}<br><button class="btn sm" data-act="editP2" data-id="${esc(q.id)}">Editar</button>`);
     m.on('dragend',()=>{const ll=m.getLatLng();q.lat=ll.lat;q.lng=ll.lng;sync('upsert','puntos',pRow(q))});m.addTo(gL)});
   if(tab==='det'){S.dets.forEach(d=>{const st=detEstado(d);
       if(!detMatch(d))return;
@@ -457,7 +459,7 @@ map.on('click',async e=>{
   const c=byId(S.cons,sel);
   if(mode==='acopio'&&c){c.log.acopio=[e.latlng.lat,e.latlng.lng];endMode();saveC(c);return toast('Acopio marcado')}
   if(mode==='trabaP'&&c){endMode();return addTraba(c,[[e.latlng.lat,e.latlng.lng]])}
-  if(mode==='poi'){const v=await poiForm('Nuevo punto de interés',{tipo:'Asamblea',barrioId:barrioAt(e.latlng.lat,e.latlng.lng)});if(!v)return;
+  if(mode==='poi'){const v=await poiForm('Nuevo punto de interés',{tipo:POIT[0].n,barrioId:poiBar||barrioAt(e.latlng.lat,e.latlng.lng)});if(!v)return;
     const q={id:uid(),...v,lat:e.latlng.lat,lng:e.latlng.lng};S.pois.push(q);sync('upsert','puntos',pRow(q));endMode();return toast('Punto guardado')}
   if(mode==='det'){const bId=barrioAt(e.latlng.lat,e.latlng.lng);const v=await detForm('Nueva vivienda detectada',{barrioId:bId});if(!v)return;
     const d={id:uid(),...v,consId:'',viviendaId:'',lat:e.latlng.lat,lng:e.latlng.lng};S.dets.push(d);sync('upsert','detecciones',dRow(d));drawMap();render();return toast('Guardada. Tocá el mapa para marcar otra.')}
@@ -509,7 +511,7 @@ async function vivForm(t,v,c){
   if(!r)return null;
   return {jefe:r.jefe,adultos:r.adultos,menores:r.menores,detalle:r.detalle,modalidad:r.modalidad,modNombre:r.modalidad==='Voluntarios'?'':r.modNombre,escuelaId:c.escuelas.length?r.escuelaId:'',jcs:[r.jc1,r.jc2,r.jc3].filter(Boolean),cuads:r.cuads.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean)};
 }
-const poiForm=(t,d)=>ask(t,[{k:'tipo',l:'Tipo',type:'select',opts:POIT.map(x=>({v:x.n,t:x.n}))},{k:'nombre',l:'Nombre o descripción',hint:'Ej. "Asamblea en el comedor", "Corralón López"'},[{k:'fecha',l:'Fecha',type:'date'},{k:'hora',l:'Hora',type:'time'}],{k:'contacto',l:'Contacto',hint:'Nombre o teléfono, opcional'},{k:'barrioId',l:'Barrio',type:'select',opts:[{v:'',t:'Sin barrio'},...S.barrios.map(b=>({v:b.id,t:b.nombre}))]},{k:'notas',l:'Notas',type:'textarea'}],d);
+const poiForm=(t,d)=>ask(t,[{k:'tipo',l:'Tipo de punto',type:'select',opts:POIT.map(x=>({v:x.n,t:x.n}))},{k:'nombre',l:'Nombre o referencia',hint:'Opcional. Ej. "Comedor Los Pibes", "Parada del 273"'},{k:'barrioId',l:'Barrio',type:'select',opts:[{v:'',t:'Sin barrio'},...S.barrios.map(b=>({v:b.id,t:b.nombre}))]},{k:'notas',l:'Notas',type:'textarea'}],d);
 /* teléfono: código de área sin 0 + número sin 15 (10 dígitos) → WhatsApp con 549 */
 const telDig=t=>{let n=String(t||'').replace(/\D/g,'');if(n.length>10&&n.startsWith('549'))n=n.slice(3);else if(n.length>10&&n.startsWith('54'))n=n.slice(2);return n};
 const telOk=t=>/^[1-9]\d{9}$/.test(telDig(t));
@@ -529,7 +531,6 @@ function heroHtml(){
   const c=tab==='cons'&&sel&&byId(S.cons,sel);
   if(c){const b=barrioOf(c)||{};return `<div class="hmk">${esc(c.nombre||ccName(c))}</div><div class="ht">${esc(b.nombre||'Barrio borrado')}</div><div class="hs">${esc(longDate(c.fecha))} · ${plural(c.viviendas.length,'vivienda','viviendas')}</div>`}
   const nv=S.cons.reduce((a,c)=>a+c.viviendas.length,0);
-  if(tab==='poi')return `<div class="hmk">¡Nos encontramos acá!</div><div class="ht">Puntos de interés</div><div class="hs">${plural(S.pois.length,'punto','puntos')} en el mapa</div>`;
   if(tab==='det'){const as=S.dets.filter(d=>detEstado(d)==='Asignada').length;return `<div class="hmk">¡Casa por casa!</div><div class="ht">Detección</div><div class="hs">${plural(S.dets.length,'vivienda detectada','viviendas detectadas')} · ${plural(as,'asignada','asignadas')}</div>`}
   return tab==='barrios'?`<div class="hmk">¡Estamos en el barrio!</div><div class="ht">Barrios</div><div class="hs">${plural(S.barrios.length,'barrio','barrios')} · ${plural(S.cons.length,'construcción','construcciones')}</div>`
     :`<div class="hmk">¡A construir!</div><div class="ht">Construcciones</div><div class="hs">${plural(S.cons.length,'construcción','construcciones')} · ${plural(nv,'vivienda','viviendas')}</div>`;
@@ -540,24 +541,14 @@ function fabsHtml(){
   if(c){if(sub==='logistica')return `<button class="btn" style="background:var(--roj)" data-act="trabaP">+ Traba</button><button class="btn" style="background:var(--ver)" data-act="addK">+ Camión</button>`;
     if(sub==='terreno')return '';
     return `<button class="btn" style="background:var(--pri)" data-act="addV">+ Ubicar vivienda</button>`}
-  if(tab==='barrios')return `<button class="btn" style="background:var(--pri)" data-act="newB">+ Dibujar barrio</button>`;
+  if(tab==='barrios')return `<button class="btn" style="background:var(--vio)" data-act="newP2">+ Punto</button><button class="btn" style="background:var(--pri)" data-act="newB">+ Dibujar barrio</button>`;
   if(tab==='det')return `<button class="btn" style="background:var(--ros)" data-act="newD">+ Marcar vivienda</button>`;
-  if(tab==='poi')return `<button class="btn" style="background:var(--vio)" data-act="newP2">+ Punto de interés</button>`;
   return S.barrios.length?`<button class="btn" style="background:var(--pri)" data-act="newC">+ Nueva construcción</button>`:'';
 }
 function render(){
   $('#htitle').innerHTML=heroHtml();$('#fabs').innerHTML=fabsHtml();
-  $('#t-barrios').setAttribute('aria-selected',tab==='barrios');$('#t-cons').setAttribute('aria-selected',tab==='cons');$('#t-det').setAttribute('aria-selected',tab==='det');$('#t-poi').setAttribute('aria-selected',tab==='poi');
-  $('#body').innerHTML=tab==='barrios'?barriosHtml():tab==='det'?detHtml():tab==='poi'?poiHtml():(sel&&byId(S.cons,sel)?detailHtml(byId(S.cons,sel)):consHtml());
-}
-function poiHtml(){
-  const P=[...S.pois].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));const list=P.filter(q=>poiF==='todos'||q.tipo===poiF);
-  const card=q=>{const t=poiT(q.tipo),b=byId(S.barrios,q.barrioId);return `<li class="card"><div class="row"><span class="poi" style="--c:${t.c}">${t.s}</span><span><b>${esc(q.nombre||q.tipo)}</b><small>${esc(q.tipo)}${b?' · '+esc(b.nombre):''}${q.fecha?' · '+esc(fmtDate(q.fecha))+(q.hora?' '+esc(q.hora)+' h':''):''}</small></span></div>
-    ${q.contacto?'<div class="meta" style="margin-top:4px">Contacto: '+esc(q.contacto)+'</div>':''}${q.notas?'<div class="meta">'+esc(q.notas)+'</div>':''}
-    <div class="acts"><button class="btn sm" data-act="zoomP2" data-id="${esc(q.id)}">Ver</button><button class="btn sm" data-act="editP2" data-id="${esc(q.id)}">Editar</button><button class="btn sm danger" data-act="delP2" data-id="${esc(q.id)}">Borrar</button></div></li>`};
-  return `<div class="chips"><button class="chip${poiF==='todos'?' on':''}" data-act="poiF" data-id="todos">Todos · ${P.length}</button>${POIT.map(t=>`<button class="chip${poiF===t.n?' on':''}" data-act="poiF" data-id="${esc(t.n)}"><span class="poi sm" style="--c:${t.c}">${t.s}</span>${esc(t.n)} · ${P.filter(q=>q.tipo===t.n).length}</button>`).join('')}</div>
-  ${P.length?(list.length?`<ul class="list" style="margin-top:12px">${list.map(card).join('')}</ul>`:'<div class="empty">No hay puntos de ese tipo.</div>')
-   :'<div class="empty" style="margin-top:12px"><b>Todavía no hay puntos de interés.</b><br>Marcá dónde son las asambleas, los encuentros con vecinos, dónde se encuentran con el chofer de descarga o algún negocio útil (corralón, almacén, ferretería). Se ven en todas las pestañas del mapa.</div>'}`;
+  $('#t-barrios').setAttribute('aria-selected',tab==='barrios');$('#t-cons').setAttribute('aria-selected',tab==='cons');$('#t-det').setAttribute('aria-selected',tab==='det')
+  $('#body').innerHTML=tab==='barrios'?barriosHtml():tab==='det'?detHtml():(sel&&byId(S.cons,sel)?detailHtml(byId(S.cons,sel)):consHtml());
 }
 function detHtml(){
   const D=S.dets,cnt=st=>D.filter(d=>detEstado(d)===st).length;
@@ -579,12 +570,16 @@ function detHtml(){
   ${D.length?(groups.length?groups.map(g=>`<div class="sech"><h3><span class="dot" style="background:${okColor(g.b.color)}"></span>${esc(g.b.nombre)}</h3><span class="meta">${g.ds.length}</span></div><ul class="list">${g.ds.map(card).join('')}</ul>`).join(''):'<div class="empty">Ninguna vivienda con ese estado.</div>')
    :'<div class="empty"><b>Todavía no hay viviendas detectadas.</b><br>Tocá “Marcar vivienda” y después el lugar en el mapa. Cargás jefa/e de familia, teléfono, dirección y las visitas. Cuando se confirma que se construye, la asignás a una construcción.</div>'}`;
 }
+function poiList(bId){const P=S.pois.filter(q=>bId?q.barrioId===bId:!byId(S.barrios,q.barrioId));
+  return P.length?`<ul class="plist">${P.map(q=>{const t=poiT(q.tipo);return `<li><button class="row" data-act="zoomP2" data-id="${esc(q.id)}"><span class="poi sm" style="--c:${t.c}">${t.s}</span><span><b>${esc(q.nombre||q.tipo)}</b>${q.nombre?'<small>'+esc(q.tipo)+'</small>':''}</span></button><button class="btn sm" data-act="editP2" data-id="${esc(q.id)}">Editar</button><button class="btn sm danger" data-act="delP2" data-id="${esc(q.id)}" aria-label="Borrar">✕</button></li>`}).join('')}</ul>`:'<p class="meta">Sin puntos todavía.</p>'}
 function barriosHtml(){
   const items=S.barrios.map(b=>{const cs=S.cons.filter(c=>c.barrioId===b.id);const nv=cs.reduce((a,c)=>a+c.viviendas.length,0);
     return `<li class="card"><button class="row" data-act="zoomB" data-id="${esc(b.id)}"><span class="dot" style="background:${okColor(b.color)}"></span><span><b>${esc(b.nombre)}</b><small>${plural(cs.length,'construcción','construcciones')} · ${plural(nv,'vivienda','viviendas')}</small></span></button>
-    <div class="acts"><button class="btn sm" data-act="editB" data-id="${esc(b.id)}">Editar forma</button><button class="btn sm" data-act="datosB" data-id="${esc(b.id)}">Datos</button><button class="btn sm danger" data-act="delB" data-id="${esc(b.id)}">Borrar</button></div></li>`}).join('');
+    <div class="acts"><button class="btn sm" data-act="editB" data-id="${esc(b.id)}">Editar forma</button><button class="btn sm" data-act="datosB" data-id="${esc(b.id)}">Datos</button><button class="btn sm danger" data-act="delB" data-id="${esc(b.id)}">Borrar</button></div>
+    <div class="pois"><div class="sech"><h3>Puntos de interés</h3><button class="btn sm" style="border-color:var(--vio);color:var(--vio)" data-act="newP2" data-id="${esc(b.id)}">+ Punto</button></div>${poiList(b.id)}</div></li>`}).join('');
+  const sinB=S.pois.filter(q=>!byId(S.barrios,q.barrioId));
   return `<div class="bar"><button class="btn pri" data-act="newB">+ Dibujar barrio</button><button class="btn" data-act="impB">Importar KML</button></div>`+
-    (S.barrios.length?`<ul class="list">${items}</ul>`:`<div class="empty"><b>Todavía no hay barrios.</b><br>Tocá “Dibujar barrio” y marcá el contorno en el mapa haciendo clic en cada esquina; cerrá el polígono volviendo al primer punto. Si ya lo tenés en Google My Maps, exportalo como .kml e importalo.</div>`)+
+    (S.barrios.length?`<ul class="list">${items}</ul>${sinB.length?'<div class="sech"><h3>Puntos fuera de los barrios</h3></div>'+poiList(''):''}`:`<div class="empty"><b>Todavía no hay barrios.</b><br>Tocá “Dibujar barrio” y marcá el contorno en el mapa haciendo clic en cada esquina; cerrá el polígono volviendo al primer punto. Si ya lo tenés en Google My Maps, exportalo como .kml e importalo.</div>`)+
     (GAS?`<p class="note">Todo se guarda en la planilla de Google de la sede. Lo que cargue otra persona aparece al tocar “Actualizar” o solo, cada menos de un minuto.</p>`:`<p class="note">Modo local: los datos se guardan solo en este navegador. Descargá un respaldo seguido desde “Datos y respaldo”.</p>`);
 }
 function consHtml(){
@@ -779,8 +774,7 @@ document.addEventListener('click',async e=>{
   if(mode&&!['cancel','saveEdit'].includes(a))return toast('Terminá o cancelá lo que estás haciendo en el mapa');
   switch(a){
     case 'tab':tab=id;if(id!=='cons')sel=null;drawMap();render();break;
-    case 'poiF':poiF=id;drawMap();render();break;
-    case 'newP2':setMode('poi','Tocá el mapa donde está el punto de interés.',[{act:'cancel',t:'Cancelar'}]);map.getContainer().classList.add('crosshair');break;
+    case 'newP2':poiBar=id||'';setMode('poi','Tocá el mapa donde está el punto de interés.',[{act:'cancel',t:'Cancelar'}]);map.getContainer().classList.add('crosshair');break;
     case 'zoomP2':{const q=byId(S.pois,id);map.setView([q.lat,q.lng],18);break}
     case 'editP2':{const q=byId(S.pois,id);map.closePopup();const v=await poiForm('Editar punto de interés',q);if(v){Object.assign(q,v);sync('upsert','puntos',pRow(q));drawMap();render()}break}
     case 'delP2':{const q=byId(S.pois,id);if(await ask('¿Borrar '+(q.nombre||q.tipo)+'?',[],{},'Borrar')){S.pois=S.pois.filter(x=>x!==q);sync('remove','puntos',id);drawMap();render()}break}
