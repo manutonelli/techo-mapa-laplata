@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mapa TECHO La Plata</title>
+<meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -123,6 +124,7 @@ textarea{min-height:80px;resize:vertical}
 <input type="file" id="fGeo" accept=".kml,.geojson,.json" hidden>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.min.js"></script>
+<script src="config.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -149,9 +151,21 @@ function clean(raw){
         .map(v=>({id:String(v.id||uid()),jefe:String(v.jefe||''),adultos:num(v.adultos),menores:num(v.menores),detalle:String(v.detalle||''),lat:+v.lat,lng:+v.lng}))}));
   return {barrios,cons};
 }
-/* Si la página la sirve Google Apps Script, los datos viven en la planilla; si se abre como archivo suelto, en este navegador. */
-const GAS=typeof google!=='undefined'&&!!(google.script&&google.script.run);
-const call=(fn,...args)=>new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+/* Con config.js apuntando a la URL de Apps Script, los datos viven en la planilla compartida; sin eso, solo en este navegador. */
+const API=String(window.TECHO_API||'').trim();
+const GAS=/^https:\/\/script\.google\.com\//.test(API);
+const CKEY='techo-lp-clave';
+let clave='';try{clave=localStorage.getItem(CKEY)||''}catch(e){}
+async function askClave(msg){
+  const v=await ask('Clave de la sede',[{k:'clave',l:'Clave',type:'password',req:1}],{},'Entrar',msg||'Pedísela a quien coordina el mapa. Se guarda en este navegador.');
+  if(!v)return false;clave=v.clave;try{localStorage.setItem(CKEY,clave)}catch(e){}return true;
+}
+async function call(fn,...args){
+  const r=await fetch(API,{method:'POST',body:JSON.stringify({clave,fn,args})});
+  const j=await r.json();
+  if(!j.ok){const err=new Error(j.error||'Error');if(j.error==='Clave incorrecta')err.clave=true;throw err}
+  return j.data;
+}
 const parseJ=s=>{try{return typeof s==='string'?JSON.parse(s):s}catch(e){return []}};
 const bRow=b=>({id:b.id,nombre:b.nombre,color:b.color,notas:b.notas,coords:JSON.stringify(b.coords.map(p=>[+p[0].toFixed(7),+p[1].toFixed(7)]))});
 const cRow=c=>({id:c.id,barrioId:c.barrioId,fecha:c.fecha,nombre:c.nombre,notas:c.notas});
@@ -171,11 +185,14 @@ function sync(fn,...args){
 const hora=()=>new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
 async function reload(fit){
   if(!GAS)return;
+  if(!clave&&!(await askClave()))return status('Falta la clave');
   try{const d=await call('getAll');
     if(pending||mode||$('#dlg').open)return;
     S=fromRows(d);if(sel&&!byId(S.cons,sel))sel=null;
     drawMap();render();if(fit)fitAll();status('Al día · '+hora());
-  }catch(e){status('Sin conexión con la planilla')}
+  }catch(e){
+    if(e.clave){clave='';try{localStorage.removeItem(CKEY)}catch(x){}if(await askClave('La clave no es correcta. Probá de nuevo.'))return reload(fit);return status('Falta la clave')}
+    status('Sin conexión con la planilla');if(fit)toast(e.message)}
 }
 
 let tab='barrios',sel=null,mode=null,editLayer=null;
@@ -371,7 +388,7 @@ document.addEventListener('click',async e=>{
   }
 },true);
 drawMap();render();fitAll();
-if(GAS){status('Cargando datos…');$('#body').innerHTML='<div class="empty">Cargando datos de la planilla…</div>';reload(true);setInterval(()=>{if(!document.hidden)reload()},45000)}
+if(GAS){status('Cargando datos…');$('#body').innerHTML='<div class="empty">Cargando datos de la planilla…</div>';reload(true);setInterval(()=>{if(!document.hidden&&clave&&!$('#dlg').open)reload()},45000)}
 else status('Modo local (solo este navegador)');
 }
 </script>
