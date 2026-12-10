@@ -8,158 +8,197 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0092dd">
 <style>
-/* VOICE: herramienta de trabajo de voluntariado, clara y amable.
-   IDEA: la carpeta de relevamiento de la sede: mapa grande + fichas de cada barrio y construcción.
-   PICTURE: el mapa ocupa la mayor parte de la pantalla; el panel es la ficha.
-   COLOUR/TYPE: celeste institucional #0092dd, tinta azul noche, fondo blanco; Nunito Sans.
-   LAYOUT: panel a la izquierda (abajo en celular), mapa a la derecha. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1a26);--panel:light-dark(#f3f8fc,#132332);--ink:light-dark(#0b2540,#e8f1f8);--mute:light-dark(#4f6578,#9fb3c4);--line:light-dark(#d6e3ee,#24384a);--pri:#0092dd;--pri-ink:#fff;--warn:#c0392b}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: herramienta de la sede, cálida y con energía de voluntariado (manual de marca TECHO 2024).
+   IDEA: las piezas gráficas de TECHO: tramas de casa-flecha, colores vibrantes y frases escritas a mano.
+   PICTURE: el mapa del barrio es protagonista; en el celular ocupa toda la pantalla y el panel se desliza.
+   COLOUR/TYPE: celeste #0092DD + azul #005ca9, acentos amarillo, verde, rosa, violeta y rojo; Fredoka (títulos), Montserrat (texto), Permanent Marker (detalles a mano).
+   LAYOUT: compu: panel a la izquierda con encabezado de tramas; celular: mapa completo + hoja deslizable. */
+:root{color-scheme:light;--bg:#fff;--panel:#f2f8fd;--ink:#1d1d1b;--mute:#5c6670;--line:#e1e8ee;--pri:#0092dd;--azul:#005ca9;--ama:#fdc533;--ver:#2fac66;--roj:#e94362;--ros:#f088b6;--vio:#954b97;--warn:#d62f50;--pri-ink:#fff;--sh:46dvh;--tf:"Fredoka",system-ui,sans-serif;--mk:"Permanent Marker","Fredoka",cursive}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
-header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--pri);color:#fff;flex-wrap:wrap}
-header h1{font-size:20px;line-height:1.1;margin:0;font-weight:800;flex:1}
-header h1 small{display:block;font-weight:600;font-size:13px;opacity:.85}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Montserrat",system-ui,sans-serif;overflow:hidden}
+.app{height:100dvh;display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr)}
+aside{background:var(--panel);display:flex;flex-direction:column;min-height:0;box-shadow:4px 0 24px rgba(0,40,80,.12);z-index:1001;position:relative}
+.grab{display:none}
+.hero{position:relative;color:#fff;background:linear-gradient(90deg,var(--pri) 40%,rgba(0,146,221,.35) 75%,rgba(0,146,221,0)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92'%3E%3Crect width='92' height='92' fill='%23005ca9'/%3E%3Cg fill='%230092dd'%3E%3Cpath transform='translate(10 10) rotate(-30 13 13)' d='M13 0 26 13 20 13 20 26 6 26 6 13 0 13Z'/%3E%3Cpath transform='translate(56 56) rotate(-30 13 13)' d='M13 0 26 13 20 13 20 26 6 26 6 13 0 13Z'/%3E%3Cpath transform='translate(56 10) rotate(-30 13 13)' d='M13 0 26 13 20 13 20 26 6 26 6 13 0 13Z' opacity='.55'/%3E%3Cpath transform='translate(10 56) rotate(-30 13 13)' d='M13 0 26 13 20 13 20 26 6 26 6 13 0 13Z' opacity='.55'/%3E%3C/g%3E%3C/svg%3E") var(--azul);padding:16px 20px 18px;flex:none}
+.brandrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font:700 21px/1 var(--tf);margin-right:auto}
+.brand small{display:block;font:600 11.5px/1.3 "Montserrat",sans-serif;opacity:.9;margin-top:3px}
+.hbtn{font:600 13px var(--tf);border:0;border-radius:99px;background:rgba(255,255,255,.2);color:#fff;padding:8px 13px;min-height:36px;cursor:pointer;list-style:none}
+.hbtn::-webkit-details-marker{display:none}
+summary.hbtn{display:inline-flex;align-items:center}
+.hmk{font:30px/1 var(--mk);color:var(--ama);transform:rotate(-3deg);transform-origin:left;margin-top:16px;display:inline-block}
+.ht{font:600 27px/1.05 var(--tf);margin-top:6px;text-wrap:balance}
+.hs{font-weight:600;font-size:13px;opacity:.95;margin-top:3px}
 .menu{position:relative}
-.menu summary{list-style:none;cursor:pointer;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.16);font-weight:700;min-height:44px}
-.menu summary::-webkit-details-marker{display:none}
-.menu div{position:absolute;right:0;top:calc(100% + 6px);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;width:290px;z-index:2000}
-.menu div button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:10px 12px;border-radius:8px;cursor:pointer}
+.menu div{position:absolute;right:0;top:calc(100% + 6px);background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:6px;width:290px;z-index:2000}
+.menu div button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:600 14px "Montserrat",sans-serif;padding:10px 12px;border-radius:10px;cursor:pointer}
 .menu div button:hover{background:var(--panel)}
-.menu div small{display:block;color:var(--mute);font-size:13px}
-.app{flex:1;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);min-height:0}
-aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.tabs{display:flex;gap:4px;padding:10px 12px 0}
-.tabs button{flex:1;border:0;background:none;font:inherit;font-weight:700;color:var(--mute);padding:10px;border-bottom:3px solid transparent;cursor:pointer;min-height:44px}
+.menu div small{display:block;color:var(--mute);font-size:12.5px;font-weight:500}
+.tabs{display:flex;background:#fff;padding:0 14px;flex:none}
+.tabs button,.subtabs button{flex:1;border:0;background:none;font:600 15px var(--tf);color:var(--mute);padding:12px 6px 9px;border-bottom:5px solid transparent;cursor:pointer;min-height:46px}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--pri)}
-#body{overflow:auto;padding:14px 14px 30px;flex:1}
+#body{overflow:auto;padding:16px 18px 40px;flex:1}
 #mapwrap{position:relative;min-height:0}
-#map{position:absolute;inset:0}
-.btn{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 14px;min-height:44px;cursor:pointer}
-.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
-.btn.danger{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+#map{position:absolute;inset:0;background:#e9ede6}
+.btn{font:600 15px var(--tf);border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:8px 16px;min-height:44px;cursor:pointer}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.danger{color:var(--warn);border-color:#f6c9d3}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.btn.sm{min-height:34px;padding:4px 10px;font-size:14px}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.btn.sm{min-height:34px;padding:3px 12px;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--ama);outline-offset:2px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .bar .pri{flex:1}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.card{background:#fff;border:0;border-radius:18px;padding:12px 14px;box-shadow:0 1px 0 rgba(0,40,80,.06),0 2px 10px rgba(0,40,80,.05)}
 .row{display:flex;gap:10px;align-items:center;width:100%;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
-.row b{display:block;font-size:17px}
-.row small,.meta{color:var(--mute);font-size:14px}
-.dot{width:16px;height:16px;border-radius:5px;flex:none}
+.row b{display:block;font:600 17px/1.2 var(--tf)}
+.row small,.meta{color:var(--mute);font-size:13px;font-weight:500}
+.dot{width:16px;height:16px;border-radius:50%;flex:none}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.empty{color:var(--mute);background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:16px}
-.empty b{color:var(--ink)}
-.back{background:none;border:0;color:var(--pri);font:inherit;font-weight:700;padding:6px 0;cursor:pointer;min-height:40px}
-h2{font-size:24px;line-height:1.1;margin:4px 0 2px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
-.stats div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
-.stats b{display:block;font-size:26px;line-height:1.1}
-.stats span{font-size:13px;color:var(--mute)}
-.viv{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.empty{color:var(--mute);background:#fff;border:2px dashed #cfe3f2;border-radius:18px;padding:16px;font-weight:500}
+.empty b{color:var(--ink);font-family:var(--tf);font-weight:600}
+.back{background:none;border:0;color:var(--pri);font:600 15px var(--tf);padding:4px 0;cursor:pointer;min-height:40px}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.subtabs{display:flex;gap:2px;overflow-x:auto;margin:6px -18px 14px;padding:0 10px;background:#fff;scrollbar-width:none}
+.subtabs button{flex:1 0 auto;font-size:14.5px;padding:11px 7px 8px}
+.subtabs button[aria-selected=true]{color:var(--ink);border-color:var(--c)}
+.subtabs [data-id=resumen]{--c:var(--pri)}.subtabs [data-id=viviendas]{--c:var(--ama)}.subtabs [data-id=equipo]{--c:var(--ros)}.subtabs [data-id=logistica]{--c:var(--ver)}.subtabs [data-id=terreno]{--c:var(--vio)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 8px}
+.stats .house{background:var(--c,var(--pri));color:#fff;clip-path:polygon(50% 0,100% 30%,100% 100%,0 100%,0 30%);padding:40px 8px 12px;text-align:center;min-height:126px;display:flex;flex-direction:column;align-items:center}
+.stats .house.dk{color:var(--ink)}
+.stats b{display:block;font:700 32px/1 var(--tf)}
+.stats span{font-size:12px;font-weight:700;line-height:1.3;margin-top:3px}
+.stats small{font-size:11px;font-weight:600;opacity:.92;display:block}
+.viv{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
 .viv li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px}
+.viv li b{font:600 16px var(--tf)}
 .viv .acts{grid-column:2;margin-top:2px}
-.num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);background:var(--c,#0092dd)}
-.out{color:var(--warn);font-size:13px;font-weight:700}
-.note{font-size:13px;color:var(--mute);margin-top:18px}
-.sech{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:22px 0 8px;border-top:1px solid var(--line);padding-top:14px}
-.sech h3{margin:0;font-size:18px}
-h4{margin:12px 0 4px;font-size:14px;color:var(--mute)}
-.ppl{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.ppl li{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 10px}
+.num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px var(--tf);border:2.5px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35);background:var(--c,#0092dd)}
+.out{color:var(--warn);font-size:12.5px;font-weight:700}
+.note{font-size:12.5px;color:var(--mute);margin-top:18px;font-weight:500}
+.sech{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:24px 0 10px}
+.sech h3{margin:0;font:600 20px var(--tf);display:flex;align-items:baseline;gap:8px}
+.lbl{font:15px var(--mk);color:var(--roj);transform:rotate(-3deg);display:inline-block}
+h4{margin:14px 0 6px;font:600 14px var(--tf);color:var(--mute)}
+.ppl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ppl li{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border-radius:14px;padding:5px 5px 5px 12px;box-shadow:0 1px 0 rgba(0,40,80,.06)}
+.ppl li b{font:600 15px var(--tf)}
 .ppl .acts{margin:0}
-.dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.subtabs{display:flex;gap:4px;overflow-x:auto;margin:14px -14px 4px;padding:0 10px;border-bottom:1px solid var(--line);scrollbar-width:none}
-.subtabs button{flex:none;border:0;background:none;font:inherit;font-weight:700;font-size:15px;color:var(--mute);padding:10px 8px;border-bottom:3px solid transparent;cursor:pointer;min-height:44px}
-.subtabs button[aria-selected=true]{color:var(--ink);border-color:var(--pri)}
-.stats small{font-size:12px}
-.mrow{display:grid;grid-template-columns:92px minmax(0,1fr) 32px;gap:8px;align-items:center;margin:6px 0;font-size:15px}
-.mrow b{text-align:right}
-.mbar{height:12px;border-radius:6px;background:color-mix(in srgb,var(--pri) 12%,transparent);overflow:hidden}.mbar i{display:block;height:100%;background:var(--pri);border-radius:6px}
-.mnames{font-size:13px;color:var(--mute);margin:-2px 0 8px 100px}
-.tb{width:100%;border-collapse:collapse;font-size:14px}.tb th,.tb td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.tb th{font-size:12px;color:var(--mute)}.tb .n{text-align:right;white-space:nowrap}
-.roles,.alerts{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px}.roles b{display:block;font-size:13px;color:var(--mute)}
-.alerts li::marker{color:var(--warn)}
-.stops{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px}.stops li{display:flex;align-items:center;gap:8px}.stops li>span:nth-child(2){flex:1}.stops .acts{margin:0}
-.num.ok{box-shadow:0 0 0 3px #2a9d5c,0 1px 4px rgba(0,0,0,.4)}
-.acopio{display:block;background:#0b2540;color:#fff;font:800 12px "Nunito Sans",sans-serif;padding:4px 8px;border-radius:6px;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.mrow{display:grid;grid-template-columns:92px minmax(0,1fr) 32px;gap:8px;align-items:center;margin:8px 0;font-size:14px;font-weight:600}
+.mrow b{text-align:right;font:700 16px var(--tf)}
+.mbar{height:14px;border-radius:7px;background:#e3eef6;overflow:hidden}.mbar i{display:block;height:100%;border-radius:7px;background:var(--c,var(--pri))}
+.mnames{font-size:12.5px;color:var(--mute);margin:-4px 0 8px 100px;font-weight:500}
+.tb{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff;border-radius:14px;overflow:hidden}.tb th,.tb td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.tb th{font:600 12px var(--tf);color:var(--mute)}.tb .n{text-align:right;white-space:nowrap}
+.roles{margin:0;padding:0;list-style:none;display:grid;gap:8px}.roles li{background:#fff;border-radius:14px;padding:8px 12px;font-size:14px;font-weight:500}.roles b{display:block;font:600 13px var(--tf);color:var(--azul)}
+.alerts{margin:0;padding:12px 14px 12px 30px;display:grid;gap:6px;font-size:14px;font-weight:500;background:#fff;border:2px solid #f6c9d3;border-radius:18px}
+.alerts li::marker{color:var(--roj)}
+.stops{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px}.stops li{display:flex;align-items:center;gap:8px}.stops li>span:nth-child(2){flex:1;font-weight:600}.stops .acts{margin:0}
+.num.ok{box-shadow:0 0 0 3px var(--ver),0 1px 4px rgba(0,0,0,.4)}
+.acopio{display:block;background:var(--ink);color:#fff;font:600 13px var(--tf);padding:4px 8px;border-radius:8px;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.tag{display:inline-block;font:600 12px var(--tf);padding:2px 9px;border-radius:99px;color:#fff;background:var(--c);vertical-align:2px}
+#fabs{position:absolute;right:16px;bottom:24px;z-index:1000;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+#fabs .btn{border:0;box-shadow:0 6px 18px rgba(0,0,0,.22);min-height:50px;padding:10px 20px;font-size:16px;color:#fff}
+#modebar{position:absolute;z-index:1000;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:18px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3);width:max-content;max-width:calc(100% - 24px);flex-wrap:wrap}
+#modebar[hidden]{display:none}
+#modebar span{flex:1 1 220px;font-size:14.5px;font-weight:600}
+#modebar .btn{min-height:38px}
+.crosshair{cursor:crosshair!important}
+.leaflet-control-layers{font:600 14px var(--tf);color:var(--ink);border-radius:14px!important}
+.leaflet-control-layers label{display:flex;align-items:center;gap:6px;font-weight:600;min-height:32px}
+.leaflet-control-layers input{width:auto;min-height:0;height:auto;padding:0;margin:0}
+.blabel{background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.2);font:600 13px var(--tf);color:var(--ink);padding:3px 10px;border-radius:99px}
+.blabel::before{display:none}
+.leaflet-popup-content-wrapper{border-radius:16px}
+.leaflet-popup-content{font:13.5px/1.45 "Montserrat",sans-serif;margin:12px 14px}
+.leaflet-popup-content b{font:600 16px var(--tf)}
+.leaflet-popup-content .btn{margin-top:8px}
+dialog{border:0;border-radius:22px;padding:0;width:min(460px,calc(100vw - 24px));background:#fff;color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,92,169,.45)}
+dialog form{padding:22px;display:grid;gap:12px}
+dialog h3{margin:0;font:600 23px var(--tf)}
+dialog p{margin:0;color:var(--mute)}
+label{display:grid;gap:4px;font-weight:700;font-size:13.5px}
+label small{font-weight:500;color:var(--mute)}
+input,select,textarea{font:inherit;font-size:16px;font-weight:500;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:46px;width:100%}
+input[type=color]{padding:4px;height:46px}
+textarea{min-height:80px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dact{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:99px;z-index:3000;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;font-weight:600;font-size:14px}
+#toast.on{opacity:1}
 dialog.big{width:min(1100px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
 .terw{padding:16px;display:grid;gap:12px}
-.terh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.terh h3{flex:1;margin:0}
+.terh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--pri);color:#fff;margin:-16px -16px 0;padding:14px 16px}.terh h3{flex:1;margin:0}
+.terh .btn{border:0}.terh .btn:not(.pri){background:rgba(255,255,255,.2);color:#fff}.terh .btn.pri{background:var(--ama);color:var(--ink)}
 .terg{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px}
 .terf{display:grid;gap:10px;align-content:start}
 .chk{display:flex;align-items:center;gap:8px;font-size:16px}.chk input{width:22px;min-height:22px;height:22px}
 .pal{display:flex;flex-wrap:wrap;gap:6px}
-.pi{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:4px 10px 4px 4px;font:inherit;font-size:13px;cursor:pointer;min-height:36px}
+.pi{display:flex;align-items:center;gap:6px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:3px 11px 3px 3px;font:600 13.5px var(--tf);cursor:pointer;min-height:38px}
 .pi.on{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri)}
-.sym{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px}
+.sym{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 13px var(--tf)}
 #cro{width:100%;height:min(62vh,640px);display:block;touch-action:none;user-select:none;margin-top:6px}
-#cro .lot{fill:light-dark(#eef6e9,#1d2b1d)}#cro .lotb{fill:none;stroke:var(--ink);stroke-width:.15}
-#cro .g1{stroke:light-dark(#d5e4cc,#2b3d2b);stroke-width:.03}#cro .g5{stroke:light-dark(#a9c49b,#3f5a3f);stroke-width:.07}
-#cro .lbl{fill:var(--mute);font-family:"Nunito Sans",sans-serif;font-weight:700}
-#cro .vivr{fill:rgba(0,146,221,.25);stroke:#0092dd;stroke-width:.15;cursor:move}#cro .vivt{fill:var(--ink);font-family:"Nunito Sans",sans-serif;font-weight:800;pointer-events:none}
-#cro [data-k=it]{cursor:move}#cro .selr{fill:none;stroke:#ffb703;stroke-width:.2}
+#cro .lot{fill:#eef6e9}#cro .lotb{fill:none;stroke:var(--ink);stroke-width:.15}
+#cro .g1{stroke:#d5e4cc;stroke-width:.03}#cro .g5{stroke:#a9c49b;stroke-width:.07}
+#cro .lbl{fill:var(--mute);font-family:"Montserrat",sans-serif;font-weight:700}
+#cro .vivr{fill:rgba(0,146,221,.25);stroke:#0092dd;stroke-width:.15;cursor:move}#cro .vivt{fill:var(--ink);font-family:"Fredoka",sans-serif;font-weight:600;pointer-events:none}
+#cro [data-k=it]{cursor:move}#cro .selr{fill:none;stroke:var(--ama);stroke-width:.25}
 .isel{display:grid;gap:8px;margin-top:8px}
 @media(max-width:800px){.terg{grid-template-columns:minmax(0,1fr)}.terc{order:-1}}
-.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;color:#fff;background:var(--c);vertical-align:2px}
-#modebar{position:absolute;z-index:1000;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3);width:max-content;max-width:calc(100% - 24px);flex-wrap:wrap}
-#modebar[hidden]{display:none}
-#modebar span{flex:1 1 220px;font-size:15px}
-#modebar .btn{min-height:38px}
-.crosshair{cursor:crosshair!important}
-.leaflet-control-layers{font:600 14px "Nunito Sans",sans-serif;color:#0b2540}
-.leaflet-control-layers label{display:flex;align-items:center;gap:6px;font-weight:600;min-height:32px}
-.leaflet-control-layers input{width:auto;min-height:0;height:auto;padding:0;margin:0}
-.blabel{background:rgba(255,255,255,.88);border:0;box-shadow:none;font:700 12px "Nunito Sans",sans-serif;color:#0b2540;padding:2px 6px;border-radius:6px}
-.blabel::before{display:none}
-.leaflet-popup-content{font:14px/1.45 "Nunito Sans",sans-serif;margin:12px 14px}
-.leaflet-popup-content b{font-size:15px}
-.leaflet-popup-content .btn{margin-top:8px}
-dialog{border:0;border-radius:16px;padding:0;width:min(440px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
-dialog::backdrop{background:rgba(11,37,64,.45)}
-dialog form{padding:20px;display:grid;gap:12px}
-dialog h3{margin:0;font-size:21px}
-dialog p{margin:0;color:var(--mute)}
-label{display:grid;gap:4px;font-weight:700;font-size:14px}
-label small{font-weight:400;color:var(--mute)}
-input,select,textarea{font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
-input[type=color]{padding:4px;height:44px}
-textarea{min-height:80px;resize:vertical}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.dact{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:3000;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
-#toast.on{opacity:1}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
-@media(max-width:760px){body{overflow:auto;height:auto}.app{display:flex;flex-direction:column-reverse}#mapwrap{height:58vh;flex:none}aside{border-right:0}#body{overflow:visible}header h1{font-size:18px}}
+@media(prefers-reduced-motion:reduce){#toast,aside{transition:none!important}}
+/* ---------- celular: mapa completo + hoja deslizable ---------- */
+@media(max-width:760px){
+  .app{display:block}
+  #mapwrap{position:fixed;inset:0}
+  aside{position:fixed;left:0;right:0;bottom:0;height:var(--sh);border-radius:24px 24px 0 0;overflow:hidden;box-shadow:0 -10px 30px rgba(0,40,80,.22);transition:height .25s ease}
+  aside.drag{transition:none}
+  .grab{display:block;position:absolute;left:0;right:0;top:0;height:22px;z-index:3;cursor:grab;touch-action:none}
+  .grab span{display:block;width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.85);margin:8px auto 0}
+  .hero{padding:20px 16px 12px;touch-action:none}
+  .brand{font-size:18px}.brand small{display:none}
+  .hmk{font-size:22px;margin-top:8px}.ht{font-size:22px}.hs{font-size:12px}
+  .hbtn{padding:7px 11px;font-size:12.5px}
+  #body{padding:14px 14px 30px}
+  .subtabs{margin:4px -14px 12px}
+  #fabs{position:fixed;right:12px;bottom:calc(var(--sh) + 12px);left:12px;transition:bottom .25s ease}
+  #fabs .btn{min-height:48px;padding:10px 16px;font-size:15px}
+  .menu div{position:fixed;left:12px;right:12px;top:auto;width:auto}
+  .leaflet-top{top:0}
+  dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+  dialog.big{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
+  #cro{height:52vh}
+}
 </style>
 </head>
 <body>
-<header>
-  <h1>TECHO La Plata<small>Mapa de barrios y construcciones · <span id="st">Cargando…</span></small></h1>
-  <button class="btn" style="background:rgba(255,255,255,.16);color:#fff;border:0" data-act="reload">Actualizar</button>
-  <details class="menu" id="menu"><summary>Datos y respaldo</summary>
-    <div>
-      <button data-act="dlJson">Descargar respaldo<small>Archivo .json con todo lo cargado</small></button>
-      <button data-act="upJson">Cargar respaldo<small>Suma un .json a lo que ya tenés</small></button>
-      <button data-act="dlKml">Exportar para Google My Maps<small>Archivo .kml con barrios y viviendas</small></button>
-      <button data-act="impB">Importar barrios<small>.kml de My Maps o .geojson</small></button>
-    </div>
-  </details>
-</header>
 <main class="app">
-  <aside>
+  <aside id="sheet">
+    <div class="grab" id="grab" aria-hidden="true"><span></span></div>
+    <div class="hero" id="hero">
+      <div class="brandrow"><div class="brand"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 38 21 30 21 30 37 10 37 10 21 2 21Z" fill="#fff"/><path d="M20 13 27 20 23 20 23 30 17 30 17 20 13 20Z" fill="#0092dd"/></svg><div>TECHO La Plata<small><span id="st">Cargando…</span></small></div></div>
+        <button class="hbtn" data-act="reload">Actualizar</button>
+        <details class="menu" id="menu"><summary class="hbtn">Datos</summary>
+          <div>
+            <button data-act="dlJson">Descargar respaldo<small>Archivo .json con todo lo cargado</small></button>
+            <button data-act="upJson">Cargar respaldo<small>Suma un .json a lo que ya tenés</small></button>
+            <button data-act="dlKml">Exportar para Google My Maps<small>Archivo .kml con barrios y viviendas</small></button>
+            <button data-act="impB">Importar barrios<small>.kml de My Maps o .geojson</small></button>
+          </div>
+        </details>
+      </div>
+      <div id="htitle"></div>
+    </div>
     <div class="tabs" role="tablist">
       <button role="tab" id="t-barrios" data-act="tab" data-id="barrios">Barrios</button>
       <button role="tab" id="t-cons" data-act="tab" data-id="cons">Construcciones</button>
     </div>
     <div id="body"></div>
   </aside>
-  <div id="mapwrap"><div id="map"></div><div id="modebar" hidden></div></div>
+  <div id="mapwrap"><div id="map"></div><div id="modebar" hidden></div><div id="fabs"></div></div>
 </main>
 <dialog id="dlg"></dialog>
 <dialog id="ter" class="big"></dialog>
@@ -204,6 +243,7 @@ const compl=v=>{const T=v.terreno,o=[];if(T.inunda==='Sí'||T.inunda==='A veces'
   const cnt={};T.items.forEach(i=>{cnt[i.t]=(cnt[i.t]||0)+1});Object.keys(cnt).forEach(t=>o.push(itemT(t).n+(cnt[t]>1?' ×'+cnt[t]:'')));return o};
 const ROLES_PL={'Jefe/a de trabajo':'Jefatura de trabajo','Jefe/a de escuela':'Jefas/es de escuela','Monitor/a':'Monitoras/es','Logística':'Logística','Intendencia':'Intendencia','Referente de modalidad':'Referentes de modalidad','Otro':'Otros roles'};
 const MODS=['Voluntarios','Secundario','Empresa','Familia'];
+const MODC={Voluntarios:'var(--pri)',Secundario:'var(--ver)',Empresa:'var(--vio)',Familia:'var(--ros)'};
 const modTxt=v=>v.modalidad+(v.modalidad!=='Voluntarios'&&v.modNombre?': '+v.modNombre:'');
 const ESC_COLORS=['#f28c28','#8e44ad','#2a9d5c','#e6b800','#1e88e5','#d6336c'];
 const arr=v=>{if(Array.isArray(v))return v;try{const j=JSON.parse(v||'[]');return Array.isArray(j)?j:[]}catch(e){return []}};
@@ -274,7 +314,7 @@ const calles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZo
 const esri=(svc,o)=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/'+svc+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,...o});
 const sat=esri('World_Imagery',{attribution:'Imágenes © Esri'});
 const satCalles=L.layerGroup([esri('World_Imagery',{attribution:'Imágenes © Esri'}),esri('Reference/World_Transportation'),esri('Reference/World_Boundaries_and_Places')]);
-L.control.layers({'Calles':calles,'Satélite':sat,'Satélite con calles':satCalles},null,{position:'topright',collapsed:false}).addTo(map);
+L.control.layers({'Calles':calles,'Satélite':sat,'Satélite con calles':satCalles},null,{position:'topright',collapsed:matchMedia('(max-width:760px)').matches}).addTo(map);
 const gB=L.layerGroup().addTo(map),gL=L.layerGroup().addTo(map),gV=L.layerGroup().addTo(map);
 let sub='resumen',rutaK=null,drawFor=null;
 let bLayers={};
@@ -316,12 +356,28 @@ function drawMap(){
     });
   });
 }
-function fitAll(){const ls=Object.values(bLayers);if(ls.length)map.fitBounds(L.featureGroup(ls).getBounds(),{padding:[30,30],maxZoom:17})}
-function fitCons(c){const pts=c.viviendas.map(v=>[v.lat,v.lng]);const b=barrioOf(c);if(b)pts.push(...b.coords);if(pts.length)map.fitBounds(L.latLngBounds(pts),{padding:[40,40],maxZoom:18})}
+const mobile=()=>matchMedia('(max-width:760px)').matches;
+const pad=(n,max)=>mobile()?{paddingTopLeft:[n,n+10],paddingBottomRight:[n,$('#sheet').offsetHeight+n],maxZoom:max}:{padding:[n,n],maxZoom:max};
+function fitAll(){const ls=Object.values(bLayers);if(ls.length)map.fitBounds(L.featureGroup(ls).getBounds(),pad(30,17))}
+function fitCons(c){const pts=c.viviendas.map(v=>[v.lat,v.lng]);const b=barrioOf(c);if(b)pts.push(...b.coords);if(pts.length)map.fitBounds(L.latLngBounds(pts),pad(40,18))}
+
+/* ---------- hoja deslizable (celular) ---------- */
+let sheetState='half',sheetBefore=null;
+const SH={peek:()=>Math.min(window.innerHeight*.3,$('#hero').offsetHeight+4),half:()=>window.innerHeight*.48,full:()=>window.innerHeight*.9};
+function setSheet(st){sheetState=st;if(!mobile()){document.documentElement.style.removeProperty('--sh');return}document.documentElement.style.setProperty('--sh',Math.round(SH[st]())+'px')}
+{const sh=$('#sheet');let y0=null,h0=0,moved=false;
+  const down=e=>{if(!mobile()||e.target.closest('button,summary,a,input,select,textarea'))return;y0=e.clientY;h0=sh.offsetHeight;moved=false;sh.classList.add('drag');e.currentTarget.setPointerCapture(e.pointerId)};
+  const move=e=>{if(y0===null)return;const dy=y0-e.clientY;if(Math.abs(dy)>6)moved=true;document.documentElement.style.setProperty('--sh',Math.max(90,Math.min(window.innerHeight*.94,h0+dy))+'px')};
+  const up=()=>{if(y0===null)return;y0=null;sh.classList.remove('drag');
+    if(!moved){setSheet(sheetState==='full'?'half':sheetState==='half'?'full':'half');return}
+    const h=sh.offsetHeight;const opts=['peek','half','full'];setSheet(opts.reduce((a,b)=>Math.abs(SH[b]()-h)<Math.abs(SH[a]()-h)?b:a))};
+  ['grab','hero'].forEach(id=>{const el=$('#'+id);el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)});
+  addEventListener('resize',()=>setSheet(sheetState));}
 
 /* ---------- modos ---------- */
 function setMode(m,text,btns){
-  mode=m;map.closePopup();
+  mode=m;map.closePopup();$('#fabs').innerHTML='';
+  if(mobile()&&!['edit'].includes(m)){if(sheetBefore===null)sheetBefore=sheetState;setSheet('peek')}
   const bar=$('#modebar');bar.hidden=false;
   bar.innerHTML=`<span>${text}</span>`+btns.map(b=>`<button class="btn sm ${b.pri?'pri':''}" data-act="${b.act}">${b.t}</button>`).join('');
 }
@@ -331,6 +387,7 @@ function endMode(){
   if(editLayer){editLayer.pm.disable();editLayer=null}
   map.getContainer().classList.remove('crosshair');
   mode=null;$('#modebar').hidden=true;drawMap();render();
+  if(sheetBefore!==null){setSheet(sheetBefore);sheetBefore=null}
 }
 map.on('pm:create',async e=>{
   map.removeLayer(e.layer);
@@ -400,7 +457,27 @@ const consForm=(t,c)=>ask(t,[{k:'barrioId',l:'Barrio',type:'select',req:1,opts:S
 let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3200)}
 
 /* ---------- panel ---------- */
+const MESES=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+const ccName=c=>{const m=/^(\d{4})-(\d{2})/.exec(c.fecha||'');return m?'CC '+MESES[+m[2]-1]+m[1].slice(2):'Construcción'};
+const longDate=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');if(!m)return 'Sin fecha';const t=new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)};
+function heroHtml(){
+  const c=tab==='cons'&&sel&&byId(S.cons,sel);
+  if(c){const b=barrioOf(c)||{};return `<div class="hmk">${esc(c.nombre||ccName(c))}</div><div class="ht">${esc(b.nombre||'Barrio borrado')}</div><div class="hs">${esc(longDate(c.fecha))} · ${plural(c.viviendas.length,'vivienda','viviendas')}</div>`}
+  const nv=S.cons.reduce((a,c)=>a+c.viviendas.length,0);
+  return tab==='barrios'?`<div class="hmk">¡Estamos en el barrio!</div><div class="ht">Barrios</div><div class="hs">${plural(S.barrios.length,'barrio','barrios')} · ${plural(S.cons.length,'construcción','construcciones')}</div>`
+    :`<div class="hmk">¡A construir!</div><div class="ht">Construcciones</div><div class="hs">${plural(S.cons.length,'construcción','construcciones')} · ${plural(nv,'vivienda','viviendas')}</div>`;
+}
+function fabsHtml(){
+  if(mode)return '';
+  const c=tab==='cons'&&sel&&byId(S.cons,sel);
+  if(c){if(sub==='logistica')return `<button class="btn" style="background:var(--roj)" data-act="trabaP">+ Traba</button><button class="btn" style="background:var(--ver)" data-act="addK">+ Camión</button>`;
+    if(sub==='terreno')return '';
+    return `<button class="btn" style="background:var(--pri)" data-act="addV">+ Ubicar vivienda</button>`}
+  if(tab==='barrios')return `<button class="btn" style="background:var(--pri)" data-act="newB">+ Dibujar barrio</button>`;
+  return S.barrios.length?`<button class="btn" style="background:var(--pri)" data-act="newC">+ Nueva construcción</button>`:'';
+}
 function render(){
+  $('#htitle').innerHTML=heroHtml();$('#fabs').innerHTML=fabsHtml();
   $('#t-barrios').setAttribute('aria-selected',tab==='barrios');$('#t-cons').setAttribute('aria-selected',tab==='cons');
   $('#body').innerHTML=tab==='barrios'?barriosHtml():(sel&&byId(S.cons,sel)?detailHtml(byId(S.cons,sel)):consHtml());
 }
@@ -424,8 +501,7 @@ const SUBS=[['resumen','Resumen'],['viviendas','Viviendas'],['equipo','Equipo'],
 function detailHtml(c){
   const b=barrioOf(c)||{};
   const body=sub==='viviendas'?vivHtml(c):sub==='equipo'?equipoHtml(c):sub==='logistica'?logHtml(c):sub==='terreno'?terHtml(c):resumenHtml(c);
-  return `<button class="back" data-act="back">← Todas las construcciones</button>
-  <div class="dhead"><div><h2>${esc(b.nombre||'Barrio borrado')}</h2><div class="meta">${fmtDate(c.fecha)}${c.nombre?' · '+esc(c.nombre):''}</div></div><button class="btn sm" data-act="editC">Editar datos</button></div>
+  return `<div class="dhead"><button class="back" data-act="back">← Todas</button><button class="btn sm" data-act="editC">Editar datos</button></div>
   ${c.notas?'<p>'+esc(c.notas)+'</p>':''}
   <div class="subtabs">${SUBS.map(([k,t])=>`<button data-act="sub" data-id="${k}" aria-selected="${sub===k}">${t}</button>`).join('')}</div>${body}`;
 }
@@ -435,9 +511,9 @@ function resumenHtml(c){
   const V=c.viviendas,n=V.length,np=V.reduce((a,v)=>a+personas(v),0),nm=V.reduce((a,v)=>a+num(v.menores),0);
   const jcs=new Set(V.flatMap(v=>v.jcs.map(x=>x.trim().toLowerCase()))).size,cu=new Set(V.flatMap(v=>v.cuads.map(x=>x.trim().toLowerCase()))).size;
   const rel=V.filter(v=>v.terreno.relevado).length;
-  const kp=(b,t,s)=>`<div><b>${b}</b><span>${t}${s?'<br><small>'+s+'</small>':''}</span></div>`;
+  const kp=(b,t,s,col,dk)=>`<div class="house${dk?' dk':''}" style="--c:${col}"><b>${b}</b><span>${t}</span>${s?'<small>'+s+'</small>':''}</div>`;
   const mods=MODS.map(m=>{const vs=V.filter(v=>v.modalidad===m);const names={};vs.forEach(v=>{if(v.modNombre)names[v.modNombre]=(names[v.modNombre]||0)+1});
-    return `<div class="mrow"><span>${m}</span><div class="mbar"><i style="width:${n?vs.length/n*100:0}%"></i></div><b>${vs.length}</b></div>${Object.keys(names).length?`<div class="mnames">${Object.entries(names).map(([k,q])=>esc(k)+(q>1?' ('+q+')':'')).join(' · ')}</div>`:''}`}).join('');
+    return `<div class="mrow"><span>${m}</span><div class="mbar"><i style="width:${n?vs.length/n*100:0}%;--c:${MODC[m]}"></i></div><b>${vs.length}</b></div>${Object.keys(names).length?`<div class="mnames">${Object.entries(names).map(([k,q])=>esc(k)+(q>1?' ('+q+')':'')).join(' · ')}</div>`:''}`}).join('');
   const rows=[...c.escuelas,...(c.escuelas.length&&V.some(v=>!byId(c.escuelas,v.escuelaId))?[{id:'',nombre:'Sin escuela',color:'#8a99a8'}]:[])].map(e=>{
     const vs=V.filter(v=>e.id?v.escuelaId===e.id:!byId(c.escuelas,v.escuelaId));const q=r=>c.equipo.filter(p=>p.rol===r&&p.escuelaId===e.id&&e.id).map(p=>p.nombre);
     return `<tr><td>${e.id?tag(e):'Sin escuela'}</td><td class="n">${vs.length}</td><td class="n">${vs.reduce((a,v)=>a+personas(v),0)}</td><td>${esc(q('Jefe/a de escuela').join(', '))}</td><td>${esc(q('Monitor/a').join(', '))}</td><td class="n">${vs.reduce((a,v)=>a+v.jcs.length,0)}</td></tr>`}).join('');
@@ -450,11 +526,11 @@ function resumenHtml(c){
   V.filter(v=>compl(v).length).forEach(v=>al.push(`Terreno de ${esc(v.jefe)}: ${esc(compl(v).join(', '))}`));
   if(c.log.camiones.length){V.forEach(v=>{const falta=c.log.camiones.filter(k=>!k.orden.includes(v.id));if(falta.length)al.push(`${esc(v.jefe)} no está en el recorrido de ${esc(falta.map(k=>k.nombre).join(', '))}`)})}
   if(c.log.trabas.length)al.push(`${plural(c.log.trabas.length,'traba marcada','trabas marcadas')} en las calles`);
-  return `<div class="stats">${kp(n,'viviendas')}${kp(np,'personas',nm+' menores')}${kp(c.escuelas.length,'escuelas')}${kp(c.equipo.length,'en el equipo',jcs+' JC · '+cu+' cuadrilleros')}${kp(rel+'/'+n,'terrenos relevados')}${kp(c.log.camiones.length,'camiones',plural(c.log.trabas.length,'traba','trabas'))}</div>
+  return `<div class="stats">${kp(n,'viviendas','','var(--pri)')}${kp(np,'personas',nm+' menores','var(--ver)')}${kp(rel+'/'+n,'terrenos','relevados','var(--ros)')}${kp(c.equipo.length,'en el equipo',jcs+' JC · '+cu+' cuad.','var(--ama)',1)}${kp(c.escuelas.length,'escuelas','','var(--vio)')}${kp(c.log.camiones.length,'camiones',plural(c.log.trabas.length,'traba','trabas'),'var(--azul)')}</div>
   <div class="sech"><h3>Modalidades</h3></div>${n?mods:'<div class="empty">Todavía no hay viviendas.</div>'}
   ${rows?`<div class="sech"><h3>Por escuela</h3></div><div class="scroll"><table class="tb"><thead><tr><th>Escuela</th><th class="n">Viv.</th><th class="n">Pers.</th><th>Jefes/as</th><th>Monitores</th><th class="n">JC</th></tr></thead><tbody>${rows}</tbody></table></div>`:''}
   <div class="sech"><h3>Equipo</h3></div>${roles?`<ul class="roles">${roles}</ul>`:'<div class="empty">Sin equipo cargado.</div>'}
-  <div class="sech"><h3>Pendientes y alertas</h3></div>${al.length?`<ul class="alerts">${al.map(x=>'<li>'+x+'</li>').join('')}</ul>`:'<div class="empty">Nada pendiente.</div>'}
+  <div class="sech"><h3>Pendientes <span class="lbl">¡ojo!</span></h3></div>${al.length?`<ul class="alerts">${al.map(x=>'<li>'+x+'</li>').join('')}</ul>`:'<div class="empty">Nada pendiente.</div>'}
   <button class="btn danger" style="margin-top:24px" data-act="delC">Borrar construcción</button>`;
 }
 function vivHtml(c){
@@ -463,8 +539,7 @@ function vivHtml(c){
   const escs=c.escuelas.map(e=>{const nv=c.viviendas.filter(v=>v.escuelaId===e.id).length;const gente=c.equipo.filter(q=>q.escuelaId===e.id).map(q=>q.nombre);
     return `<li class="card"><div class="row"><span class="dot" style="background:${e.color}"></span><span><b>${esc(e.nombre)}</b><small>${plural(nv,'vivienda','viviendas')}${gente.length?' · '+esc(gente.join(', ')):''}</small></span></div>
     <div class="acts"><button class="btn sm" data-act="editE" data-id="${esc(e.id)}">Editar</button><button class="btn sm danger" data-act="delE" data-id="${esc(e.id)}">Borrar</button></div></li>`}).join('');
-  return `<div class="bar" style="margin-top:12px"><button class="btn pri" data-act="addV">+ Ubicar vivienda</button></div>
-  <div class="sech"><h3>Escuelas</h3><button class="btn sm" data-act="addE">+ Escuela</button></div>
+  return `<div class="sech" style="margin-top:4px"><h3>Escuelas</h3><button class="btn sm" data-act="addE">+ Escuela</button></div>
   ${escs?`<ul class="list">${escs}</ul>`:'<div class="empty">Si la construcción se divide en escuelas (por ejemplo naranja y violeta), creálas acá y después asignales viviendas y equipo.</div>'}
   <div class="sech"><h3>Viviendas</h3></div>
   ${c.viviendas.length?`<ol class="viv">${vs}</ol>`:'<div class="empty"><b>Sin viviendas todavía.</b><br>Tocá “Ubicar vivienda” y hacé clic en el mapa donde va cada una.</div>'}`;
@@ -497,7 +572,7 @@ function terHtml(c){
   const li=V.map(v=>{const T=v.terreno,cp=compl(v);return `<li class="card">${pinOf(c,v)}<div><b>${esc(v.jefe)}</b> ${T.relevado?'<span class="tag" style="--c:#2a9d5c">Relevado</span>':'<span class="tag" style="--c:#8a99a8">Sin relevar</span>'}
     <div class="meta">${T.frente&&T.fondo?T.frente+' × '+T.fondo+' m':'Sin medidas'}${T.por?' · '+esc(T.por):''}${T.fecha?' · '+fmtDate(T.fecha):''}</div>${cp.length?'<div class="out">'+esc(cp.join(' · '))+'</div>':''}${T.obs?'<div>'+esc(T.obs)+'</div>':''}</div>
     <div class="acts"><button class="btn sm pri" data-act="relevar" data-id="${esc(v.id)}">${T.relevado||T.items.length?'Ver croquis':'Relevar terreno'}</button><button class="btn sm" data-act="zoomV" data-id="${esc(v.id)}">Ver en el mapa</button></div></li>`}).join('');
-  return `<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${rel}/${V.length}</b><span>terrenos relevados</span></div><div><b>${V.filter(v=>compl(v).length).length}</b><span>con complicaciones</span></div></div>
+  return `<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="house" style="--c:var(--vio)"><b>${rel}/${V.length}</b><span>terrenos relevados</span></div><div class="house" style="--c:var(--roj)"><b>${V.filter(v=>compl(v).length).length}</b><span>con complicaciones</span></div></div>
   ${V.length?`<ol class="viv">${li}</ol>`:'<div class="empty">Primero ubicá las viviendas en la pestaña Viviendas.</div>'}`;
 }
 
@@ -660,7 +735,7 @@ document.addEventListener('click',async e=>{
     case 'reload':GAS?reload():toast('Modo local: los datos están solo en este navegador');break;
   }
 },true);
-drawMap();render();fitAll();
+setSheet('half');drawMap();render();fitAll();
 if(GAS){status('Cargando datos…');$('#body').innerHTML='<div class="empty">Cargando datos de la planilla…</div>';reload(true);setInterval(()=>{if(!document.hidden&&clave&&!$('#dlg').open)reload()},45000)}
 else status('Modo local (solo este navegador)');
 }
