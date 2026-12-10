@@ -12,6 +12,7 @@ const CLAVE = 'cambiame';
 const TABLES = {
   barrios: ['id', 'nombre', 'color', 'notas', 'coords'],
   construcciones: ['id', 'barrioId', 'fecha', 'nombre', 'notas', 'escuelas', 'equipo', 'logistica'],
+  detecciones: ['id', 'barrioId', 'jefe', 'telefono', 'direccion', 'visita1', 'visita2', 'estado', 'consId', 'viviendaId', 'notas', 'lat', 'lng'],
   viviendas: ['id', 'consId', 'jefe', 'adultos', 'menores', 'detalle', 'lat', 'lng', 'modalidad', 'modNombre', 'escuelaId', 'jcs', 'cuads', 'terreno']
 };
 
@@ -87,7 +88,8 @@ function getAll() {
   return {
     barrios: rows_('barrios'),
     construcciones: rows_('construcciones'),
-    viviendas: rows_('viviendas')
+    viviendas: rows_('viviendas'),
+    detecciones: rows_('detecciones')
   };
 }
 

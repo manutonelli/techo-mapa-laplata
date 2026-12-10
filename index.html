@@ -99,6 +99,11 @@ h4{margin:14px 0 6px;font:600 14px var(--tf);color:var(--mute)}
 .stops{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px}.stops li{display:flex;align-items:center;gap:8px}.stops li>span:nth-child(2){flex:1;font-weight:600}.stops .acts{margin:0}
 .num.ok{box-shadow:0 0 0 3px var(--ver),0 1px 4px rgba(0,0,0,.4)}
 .acopio{display:block;background:var(--ink);color:#fff;font:600 13px var(--tf);padding:4px 8px;border-radius:8px;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.det{display:block;width:20px;height:20px;background:var(--c);border:3px solid #fff;border-radius:5px;transform:rotate(45deg);box-shadow:0 1px 5px rgba(0,0,0,.35);flex:none;margin:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.chip{font:600 13.5px var(--tf);border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:5px 12px;min-height:36px;cursor:pointer}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.sech h3 .dot{align-self:center}
 .tag{display:inline-block;font:600 12px var(--tf);padding:2px 9px;border-radius:99px;color:#fff;background:var(--c);vertical-align:2px}
 #fabs{position:absolute;right:16px;bottom:24px;z-index:1000;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 #fabs .btn{border:0;box-shadow:0 6px 18px rgba(0,0,0,.22);min-height:50px;padding:10px 20px;font-size:16px;color:#fff}
@@ -194,6 +199,7 @@ dialog.big{width:min(1100px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
     </div>
     <div class="tabs" role="tablist">
       <button role="tab" id="t-barrios" data-act="tab" data-id="barrios">Barrios</button>
+      <button role="tab" id="t-det" data-act="tab" data-id="det">Detección</button>
       <button role="tab" id="t-cons" data-act="tab" data-id="cons">Construcciones</button>
     </div>
     <div id="body"></div>
@@ -260,7 +266,9 @@ function clean(raw){
       equipo:arr(c.equipo).filter(q=>q&&q.nombre).map(q=>({id:String(q.id||uid()),nombre:String(q.nombre),rol:ROLES.includes(q.rol)?q.rol:'Otro',escuelaId:String(q.escuelaId||'')})),
       viviendas:(Array.isArray(c.viviendas)?c.viviendas:[]).filter(v=>v&&v.lat!==''&&v.lng!==''&&isFinite(v.lat)&&isFinite(v.lng))
         .map(v=>({id:String(v.id||uid()),jefe:String(v.jefe||''),adultos:num(v.adultos),menores:num(v.menores),detalle:String(v.detalle||''),modalidad:MODS.includes(v.modalidad)?v.modalidad:'Voluntarios',modNombre:String(v.modNombre||''),escuelaId:String(v.escuelaId||''),jcs:arr(v.jcs).map(String).filter(Boolean).slice(0,3),cuads:arr(v.cuads).map(String).filter(Boolean),terreno:cleanTer(v.terreno),lat:+v.lat,lng:+v.lng}))}));
-  return {barrios,cons};
+  const dets=(raw&&Array.isArray(raw.dets)?raw.dets:[]).filter(d=>d&&d.lat!==''&&d.lng!==''&&isFinite(d.lat)&&isFinite(d.lng))
+    .map(d=>({id:String(d.id||uid()),barrioId:String(d.barrioId||''),jefe:String(d.jefe||''),telefono:String(d.telefono||''),direccion:String(d.direccion||''),visita1:String(d.visita1||''),visita2:String(d.visita2||''),consId:String(d.consId||''),viviendaId:String(d.viviendaId||''),notas:String(d.notas||''),lat:+d.lat,lng:+d.lng}));
+  return {barrios,cons,dets};
 }
 /* Con config.js apuntando a la URL de Apps Script, los datos viven en la planilla compartida; sin eso, solo en este navegador. */
 const API=String(window.TECHO_API||'').trim();
@@ -279,11 +287,17 @@ async function call(fn,...args){
 }
 const parseJ=s=>{try{return typeof s==='string'?JSON.parse(s):s}catch(e){return []}};
 const bRow=b=>({id:b.id,nombre:b.nombre,color:b.color,notas:b.notas,coords:JSON.stringify(b.coords.map(p=>[+p[0].toFixed(7),+p[1].toFixed(7)]))});
+const detVivienda=d=>{const c=byId(S.cons,d.consId);return c?byId(c.viviendas,d.viviendaId):null};
+const detEstado=d=>detVivienda(d)?'Asignada':d.visita2?'2ª visita':d.visita1?'1ª visita':'Sin visitar';
+const DETC={'Sin visitar':'#8a99a8','1ª visita':'var(--ama)','2ª visita':'var(--pri)','Asignada':'var(--ver)'};
+const DETHEX={'Sin visitar':'#8a99a8','1ª visita':'#fdc533','2ª visita':'#0092dd','Asignada':'#2fac66'};
+const dRow=d=>({id:d.id,barrioId:d.barrioId,jefe:d.jefe,telefono:d.telefono,direccion:d.direccion,visita1:d.visita1,visita2:d.visita2,estado:detEstado(d),consId:d.consId,viviendaId:d.viviendaId,notas:d.notas,lat:d.lat,lng:d.lng});
+const barrioAt=(lat,lng)=>(S.barrios.find(b=>inside(lat,lng,b.coords))||{}).id||'';
 const cRow=c=>({id:c.id,barrioId:c.barrioId,fecha:c.fecha,nombre:c.nombre,notas:c.notas,escuelas:JSON.stringify(c.escuelas||[]),equipo:JSON.stringify(c.equipo||[]),logistica:JSON.stringify(c.log||{})});
 const vRow=(c,v)=>({id:v.id,consId:c.id,jefe:v.jefe,adultos:v.adultos,menores:v.menores,detalle:v.detalle,modalidad:v.modalidad||'Voluntarios',modNombre:v.modNombre||'',escuelaId:v.escuelaId||'',jcs:JSON.stringify(v.jcs||[]),cuads:JSON.stringify(v.cuads||[]),terreno:JSON.stringify(v.terreno||{}),lat:v.lat,lng:v.lng});
-const fromRows=d=>clean({barrios:(d.barrios||[]).map(b=>({...b,coords:parseJ(b.coords)})),cons:(d.construcciones||[]).map(c=>({...c,viviendas:(d.viviendas||[]).filter(v=>v.consId===c.id)}))});
-const toRows=s=>({barrios:s.barrios.map(bRow),construcciones:s.cons.map(cRow),viviendas:s.cons.flatMap(c=>c.viviendas.map(v=>vRow(c,v)))});
-let S={barrios:[],cons:[]},pending=0;
+const fromRows=d=>clean({dets:d.detecciones||[],barrios:(d.barrios||[]).map(b=>({...b,coords:parseJ(b.coords)})),cons:(d.construcciones||[]).map(c=>({...c,viviendas:(d.viviendas||[]).filter(v=>v.consId===c.id)}))});
+const toRows=s=>({detecciones:(s.dets||[]).map(dRow),barrios:s.barrios.map(bRow),construcciones:s.cons.map(cRow),viviendas:s.cons.flatMap(c=>c.viviendas.map(v=>vRow(c,v)))});
+let S={barrios:[],cons:[],dets:[]},pending=0;
 if(!GAS){try{S=clean(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}}
 const status=t=>{$('#st').textContent=t};
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar en este navegador. Descargá un respaldo.')}}
@@ -316,7 +330,7 @@ const sat=esri('World_Imagery',{attribution:'Imágenes © Esri'});
 const satCalles=L.layerGroup([esri('World_Imagery',{attribution:'Imágenes © Esri'}),esri('Reference/World_Transportation'),esri('Reference/World_Boundaries_and_Places')]);
 L.control.layers({'Calles':calles,'Satélite':sat,'Satélite con calles':satCalles},null,{position:'topright',collapsed:matchMedia('(max-width:760px)').matches}).addTo(map);
 const gB=L.layerGroup().addTo(map),gL=L.layerGroup().addTo(map),gV=L.layerGroup().addTo(map);
-let sub='resumen',rutaK=null,drawFor=null;
+let sub='resumen',rutaK=null,drawFor=null,detFilter='todas';
 let bLayers={};
 map.pm.setLang('es');
 map.pm.setGlobalOptions({allowSelfIntersection:false,snappable:true,templineStyle:{color:'#0092dd'},hintlineStyle:{color:'#0092dd',dashArray:'5,5'},pathOptions:{color:'#0092dd'}});
@@ -343,6 +357,12 @@ function drawMap(){
       L.popup().setLatLng(e.latlng).setContent(`<b>${esc(b.nombre)}</b><br>${plural(cs.length,'construcción','construcciones')}${b.notas?'<br><span class="meta">'+esc(b.notas)+'</span>':''}<br><button class="btn sm pri" data-act="newC" data-id="${esc(b.id)}">+ Nueva construcción acá</button>`).openOn(map)});
     bLayers[b.id]=p;
   });
+  if(tab==='det'){S.dets.forEach(d=>{const st=detEstado(d);
+      if(detFilter!=='todas'&&st!==detFilter)return;
+      const m=L.marker([d.lat,d.lng],{draggable:!mode,icon:L.divIcon({className:'',html:`<span class="det" style="--c:${DETHEX[st]}"></span>`,iconSize:[24,24],iconAnchor:[12,12],popupAnchor:[0,-10]})});
+      m.bindPopup(`<b>${esc(d.jefe)}</b><br>${esc(d.direccion)}${d.telefono?'<br>Tel: '+esc(d.telefono):''}<br><span class="meta">${st}</span><br><button class="btn sm" data-act="editD" data-id="${esc(d.id)}">Editar</button>`);
+      m.on('dragend',()=>{const ll=m.getLatLng();d.lat=ll.lat;d.lng=ll.lng;sync('upsert','detecciones',dRow(d))});
+      m.addTo(gV)});return}
   S.cons.forEach(c=>{
     if(selC&&c.id!==selC.id)return;
     const col=okColor((barrioOf(c)||{}).color);
@@ -407,6 +427,8 @@ map.on('click',async e=>{
   const c=byId(S.cons,sel);
   if(mode==='acopio'&&c){c.log.acopio=[e.latlng.lat,e.latlng.lng];endMode();saveC(c);return toast('Acopio marcado')}
   if(mode==='trabaP'&&c){endMode();return addTraba(c,[[e.latlng.lat,e.latlng.lng]])}
+  if(mode==='det'){const bId=barrioAt(e.latlng.lat,e.latlng.lng);const v=await detForm('Nueva vivienda detectada',{barrioId:bId});if(!v)return;
+    const d={id:uid(),...v,consId:'',viviendaId:'',lat:e.latlng.lat,lng:e.latlng.lng};S.dets.push(d);sync('upsert','detecciones',dRow(d));drawMap();render();return toast('Guardada. Tocá el mapa para marcar otra.')}
   if(mode!=='viv')return;
   if(!c)return endMode();
   const last=c.viviendas[c.viviendas.length-1];
@@ -417,6 +439,7 @@ map.on('click',async e=>{
   toast(isOut(c,{lat:e.latlng.lat,lng:e.latlng.lng})?'Vivienda guardada, pero quedó fuera del barrio':'Vivienda guardada. Hacé clic para ubicar otra.');
 });
 
+function unlinkDets(f){S.dets.filter(f).forEach(d=>{d.consId='';d.viviendaId='';sync('upsert','detecciones',dRow(d))})}
 function saveC(c){sync('upsert','construcciones',cRow(c));drawMap();render()}
 async function addTraba(c,pts){
   const v=await ask(pts.length>1?'Nuevo tramo con traba':'Nueva traba',[{k:'tipo',l:'Tipo',type:'select',opts:TRABAS.map(t=>({v:t,t}))},{k:'nota',l:'Detalle',type:'textarea',hint:'Ej. "inundada después de lluvia, pasa solo camioneta"'}],{tipo:'Calle cortada'});
@@ -453,6 +476,7 @@ async function vivForm(t,v,c){
   if(!r)return null;
   return {jefe:r.jefe,adultos:r.adultos,menores:r.menores,detalle:r.detalle,modalidad:r.modalidad,modNombre:r.modalidad==='Voluntarios'?'':r.modNombre,escuelaId:c.escuelas.length?r.escuelaId:'',jcs:[r.jc1,r.jc2,r.jc3].filter(Boolean),cuads:r.cuads.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean)};
 }
+const detForm=(t,d)=>ask(t,[{k:'jefe',l:'Jefa/e de familia',req:1},[{k:'telefono',l:'Teléfono',type:'tel'},{k:'barrioId',l:'Barrio',type:'select',opts:[{v:'',t:'Sin barrio'},...S.barrios.map(b=>({v:b.id,t:b.nombre}))]}],{k:'direccion',l:'Dirección',hint:'Calle, número, manzana o referencia'},[{k:'visita1',l:'1ª visita',type:'date'},{k:'visita2',l:'2ª visita',type:'date'}],{k:'notas',l:'Notas',type:'textarea'}],d);
 const consForm=(t,c)=>ask(t,[{k:'barrioId',l:'Barrio',type:'select',req:1,opts:S.barrios.map(b=>({v:b.id,t:b.nombre}))},{k:'fecha',l:'Fecha de construcción',type:'date',req:1},{k:'nombre',l:'Nombre o etiqueta',hint:'Opcional, ej. "Construcción de invierno"'},{k:'notas',l:'Notas',type:'textarea'}],c);
 let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3200)}
 
@@ -464,6 +488,7 @@ function heroHtml(){
   const c=tab==='cons'&&sel&&byId(S.cons,sel);
   if(c){const b=barrioOf(c)||{};return `<div class="hmk">${esc(c.nombre||ccName(c))}</div><div class="ht">${esc(b.nombre||'Barrio borrado')}</div><div class="hs">${esc(longDate(c.fecha))} · ${plural(c.viviendas.length,'vivienda','viviendas')}</div>`}
   const nv=S.cons.reduce((a,c)=>a+c.viviendas.length,0);
+  if(tab==='det'){const as=S.dets.filter(d=>detEstado(d)==='Asignada').length;return `<div class="hmk">¡Casa por casa!</div><div class="ht">Detección</div><div class="hs">${plural(S.dets.length,'vivienda detectada','viviendas detectadas')} · ${plural(as,'asignada','asignadas')}</div>`}
   return tab==='barrios'?`<div class="hmk">¡Estamos en el barrio!</div><div class="ht">Barrios</div><div class="hs">${plural(S.barrios.length,'barrio','barrios')} · ${plural(S.cons.length,'construcción','construcciones')}</div>`
     :`<div class="hmk">¡A construir!</div><div class="ht">Construcciones</div><div class="hs">${plural(S.cons.length,'construcción','construcciones')} · ${plural(nv,'vivienda','viviendas')}</div>`;
 }
@@ -474,12 +499,30 @@ function fabsHtml(){
     if(sub==='terreno')return '';
     return `<button class="btn" style="background:var(--pri)" data-act="addV">+ Ubicar vivienda</button>`}
   if(tab==='barrios')return `<button class="btn" style="background:var(--pri)" data-act="newB">+ Dibujar barrio</button>`;
+  if(tab==='det')return `<button class="btn" style="background:var(--ros)" data-act="newD">+ Marcar vivienda</button>`;
   return S.barrios.length?`<button class="btn" style="background:var(--pri)" data-act="newC">+ Nueva construcción</button>`:'';
 }
 function render(){
   $('#htitle').innerHTML=heroHtml();$('#fabs').innerHTML=fabsHtml();
-  $('#t-barrios').setAttribute('aria-selected',tab==='barrios');$('#t-cons').setAttribute('aria-selected',tab==='cons');
-  $('#body').innerHTML=tab==='barrios'?barriosHtml():(sel&&byId(S.cons,sel)?detailHtml(byId(S.cons,sel)):consHtml());
+  $('#t-barrios').setAttribute('aria-selected',tab==='barrios');$('#t-cons').setAttribute('aria-selected',tab==='cons');$('#t-det').setAttribute('aria-selected',tab==='det');
+  $('#body').innerHTML=tab==='barrios'?barriosHtml():tab==='det'?detHtml():(sel&&byId(S.cons,sel)?detailHtml(byId(S.cons,sel)):consHtml());
+}
+function detHtml(){
+  const D=S.dets,cnt=st=>D.filter(d=>detEstado(d)===st).length;
+  const k=(b,t,col,dk)=>`<div class="house${dk?' dk':''}" style="--c:${col}"><b>${b}</b><span>${t}</span></div>`;
+  const ests=['todas','Sin visitar','1ª visita','2ª visita','Asignada'];
+  const list=D.filter(d=>detFilter==='todas'||detEstado(d)===detFilter);
+  const groups=[...S.barrios.map(b=>({b,ds:list.filter(d=>d.barrioId===b.id)})),{b:{id:'',nombre:'Sin barrio',color:'#8a99a8'},ds:list.filter(d=>!byId(S.barrios,d.barrioId))}].filter(g=>g.ds.length);
+  const card=d=>{const st=detEstado(d),c=byId(S.cons,d.consId),vv=detVivienda(d);
+    const vis=(n,f)=>d[f]?`<span class="tag" style="--c:var(--azul)">${n} visita ${fmtDate(d[f]).slice(0,5)}</span>`:`<button class="btn sm" data-act="vis${n[0]}" data-id="${esc(d.id)}">Marcar ${n} visita</button>`;
+    return `<li class="card"><div class="row"><span class="det" style="--c:${DETHEX[st]}"></span><span><b>${esc(d.jefe)}</b><small>${esc(d.direccion||'Sin dirección')}${d.telefono?' · Tel: '+esc(d.telefono):''}</small></span></div>
+    ${d.notas?'<div class="meta" style="margin-top:4px">'+esc(d.notas)+'</div>':''}
+    <div class="acts">${vv?`<span class="tag" style="--c:var(--ver)">Asignada · ${esc(c.nombre||ccName(c))}</span>`:vis('1ª','visita1')+vis('2ª','visita2')}</div>
+    <div class="acts"><button class="btn sm" data-act="zoomD" data-id="${esc(d.id)}">Ver</button><button class="btn sm" data-act="editD" data-id="${esc(d.id)}">Editar</button>${vv?`<button class="btn sm pri" data-act="openC" data-id="${esc(c.id)}">Ver construcción</button><button class="btn sm" data-act="unasD" data-id="${esc(d.id)}">Quitar asignación</button>`:`<button class="btn sm pri" data-act="asigD" data-id="${esc(d.id)}">Asignar a construcción</button>`}<button class="btn sm danger" data-act="delD" data-id="${esc(d.id)}">Borrar</button></div></li>`};
+  return `<div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr))">${k(D.length,'detectadas','var(--ros)')}${k(D.filter(d=>d.visita1).length,'con 1ª visita','var(--ama)',1)}${k(D.filter(d=>d.visita2).length,'con 2ª visita','var(--pri)')}${k(cnt('Asignada'),'asignadas','var(--ver)')}</div>
+  <div class="chips">${ests.map(e=>`<button class="chip${detFilter===e?' on':''}" data-act="detF" data-id="${e}">${e==='todas'?'Todas':e}${e==='todas'?'':' · '+cnt(e)}</button>`).join('')}</div>
+  ${D.length?(groups.length?groups.map(g=>`<div class="sech"><h3><span class="dot" style="background:${okColor(g.b.color)}"></span>${esc(g.b.nombre)}</h3><span class="meta">${g.ds.length}</span></div><ul class="list">${g.ds.map(card).join('')}</ul>`).join(''):'<div class="empty">Ninguna vivienda con ese estado.</div>')
+   :'<div class="empty"><b>Todavía no hay viviendas detectadas.</b><br>Tocá “Marcar vivienda” y después el lugar en el mapa. Cargás jefa/e de familia, teléfono, dirección y las visitas. Cuando se confirma que se construye, la asignás a una construcción.</div>'}`;
 }
 function barriosHtml(){
   const items=S.barrios.map(b=>{const cs=S.cons.filter(c=>c.barrioId===b.id);const nv=cs.reduce((a,c)=>a+c.viviendas.length,0);
@@ -534,7 +577,7 @@ function resumenHtml(c){
   <button class="btn danger" style="margin-top:24px" data-act="delC">Borrar construcción</button>`;
 }
 function vivHtml(c){
-  const vs=c.viviendas.map(v=>{const e=byId(c.escuelas,v.escuelaId);return `<li class="card">${pinOf(c,v)}<div><b>${esc(v.jefe)}</b> ${tag(e)}<div class="meta">${plural(num(v.adultos),'adulto','adultos')} · ${plural(num(v.menores),'menor','menores')}</div>${v.detalle?'<div>'+esc(v.detalle)+'</div>':''}<div class="meta">${esc(modTxt(v))}${v.jcs.length?' · JC: '+esc(v.jcs.join(', ')):''}</div>${v.cuads.length?'<div class="meta">Cuadrilla: '+esc(v.cuads.join(', '))+'</div>':''}${isOut(c,v)?'<div class="out">Está fuera del contorno del barrio</div>':''}</div>
+  const vs=c.viviendas.map(v=>{const e=byId(c.escuelas,v.escuelaId);return `<li class="card">${pinOf(c,v)}<div><b>${esc(v.jefe)}</b> ${tag(e)}<div class="meta">${plural(num(v.adultos),'adulto','adultos')} · ${plural(num(v.menores),'menor','menores')}</div>${v.detalle?'<div>'+esc(v.detalle)+'</div>':''}<div class="meta">${esc(modTxt(v))}${v.jcs.length?' · JC: '+esc(v.jcs.join(', ')):''}</div>${v.cuads.length?'<div class="meta">Cuadrilla: '+esc(v.cuads.join(', '))+'</div>':''}${(d=>d?'<div class="meta">'+esc([d.direccion,d.telefono&&'Tel: '+d.telefono].filter(Boolean).join(' · '))+'</div>':'')(S.dets.find(d=>d.viviendaId===v.id))}${isOut(c,v)?'<div class="out">Está fuera del contorno del barrio</div>':''}</div>
     <div class="acts"><button class="btn sm" data-act="zoomV" data-id="${esc(v.id)}">Ver</button><button class="btn sm" data-act="editV" data-id="${esc(v.id)}">Editar</button><button class="btn sm danger" data-act="delV" data-id="${esc(v.id)}">Borrar</button></div></li>`}).join('');
   const escs=c.escuelas.map(e=>{const nv=c.viviendas.filter(v=>v.escuelaId===e.id).length;const gente=c.equipo.filter(q=>q.escuelaId===e.id).map(q=>q.nombre);
     return `<li class="card"><div class="row"><span class="dot" style="background:${e.color}"></span><span><b>${esc(e.nombre)}</b><small>${plural(nv,'vivienda','viviendas')}${gente.length?' · '+esc(gente.join(', ')):''}</small></span></div>
@@ -663,6 +706,7 @@ $('#fJson').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
   try{const d=clean(JSON.parse(await f.text()));
     d.barrios.forEach(b=>{const i=S.barrios.findIndex(x=>x.id===b.id);i<0?S.barrios.push(b):S.barrios[i]=b});
     d.cons.forEach(c=>{const i=S.cons.findIndex(x=>x.id===c.id);i<0?S.cons.push(c):S.cons[i]=c});
+    d.dets.forEach(c=>{const i=S.dets.findIndex(x=>x.id===c.id);i<0?S.dets.push(c):S.dets[i]=c});
     sync('importAll',toRows(d));drawMap();render();fitAll();toast(`Respaldo cargado: ${plural(d.barrios.length,'barrio','barrios')}, ${plural(d.cons.length,'construcción','construcciones')}`);
   }catch(err){toast('No se pudo leer ese archivo de respaldo')}};
 $('#fGeo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -678,7 +722,23 @@ document.addEventListener('click',async e=>{
   if(t.closest('.menu'))$('#menu').open=false;
   if(mode&&!['cancel','saveEdit'].includes(a))return toast('Terminá o cancelá lo que estás haciendo en el mapa');
   switch(a){
-    case 'tab':tab=id;if(id==='barrios')sel=null;drawMap();render();break;
+    case 'tab':tab=id;if(id!=='cons')sel=null;drawMap();render();break;
+    case 'detF':detFilter=id;drawMap();render();break;
+    case 'newD':setMode('det','Tocá el mapa donde está la vivienda.',[{act:'cancel',t:'Listo',pri:1}]);map.getContainer().classList.add('crosshair');break;
+    case 'zoomD':{const d=byId(S.dets,id);map.setView([d.lat,d.lng],19);break}
+    case 'editD':{const d=byId(S.dets,id);map.closePopup();const v=await detForm('Editar vivienda detectada',d);if(v){Object.assign(d,v);sync('upsert','detecciones',dRow(d));drawMap();render()}break}
+    case 'vis1':case 'vis2':{const d=byId(S.dets,id);d[a==='vis1'?'visita1':'visita2']=today();sync('upsert','detecciones',dRow(d));drawMap();render();toast('Visita registrada con fecha de hoy');break}
+    case 'delD':{const d=byId(S.dets,id);if(await ask('¿Borrar a '+d.jefe+' de la detección?',[],{},'Borrar',detVivienda(d)?'La vivienda ya asignada a la construcción no se borra.':'')){S.dets=S.dets.filter(x=>x!==d);sync('remove','detecciones',id);drawMap();render()}break}
+    case 'asigD':{const d=byId(S.dets,id);if(!S.cons.length){toast('Primero creá la construcción en la pestaña Construcciones');break}
+      const cs=[...S.cons].sort((x,y)=>(y.barrioId===d.barrioId)-(x.barrioId===d.barrioId)||(y.fecha||'').localeCompare(x.fecha||''));
+      const v=await ask('Asignar a una construcción',[{k:'consId',l:'Construcción',type:'select',opts:cs.map(c=>({v:c.id,t:(c.nombre||ccName(c))+' · '+((barrioOf(c)||{}).nombre||'')+' · '+fmtDate(c.fecha)}))}],{consId:cs[0].id},'Asignar',`${d.jefe} pasa a ser una vivienda de esa construcción. Después completás ahí la composición familiar, la escuela y los JC.`);
+      if(!v)break;const c=byId(S.cons,v.consId);
+      const nv={id:uid(),jefe:d.jefe,adultos:0,menores:0,detalle:d.notas,modalidad:'Voluntarios',modNombre:'',escuelaId:'',jcs:[],cuads:[],terreno:cleanTer({}),lat:d.lat,lng:d.lng};
+      c.viviendas.push(nv);d.consId=c.id;d.viviendaId=nv.id;sync('upsert','viviendas',vRow(c,nv));sync('upsert','detecciones',dRow(d));drawMap();render();toast('Asignada a '+(c.nombre||ccName(c)));break}
+    case 'unasD':{const d=byId(S.dets,id);const c=byId(S.cons,d.consId);
+      if(!await ask('¿Quitar la asignación?',[],{},'Quitar','También se saca la vivienda de la construcción, con lo que se le haya cargado ahí.'))break;
+      if(c){c.viviendas=c.viviendas.filter(x=>x.id!==d.viviendaId);c.log.camiones.forEach(k=>{k.orden=k.orden.filter(x=>x!==d.viviendaId)});sync('remove','viviendas',d.viviendaId);sync('upsert','construcciones',cRow(c))}
+      d.consId='';d.viviendaId='';sync('upsert','detecciones',dRow(d));drawMap();render();break}
     case 'newB':setMode('draw','Hacé clic en cada esquina del barrio y cerrá en el primer punto.',[{act:'cancel',t:'Cancelar'}]);map.pm.enableDraw('Polygon');break;
     case 'cancel':endMode();break;
     case 'zoomB':if(bLayers[id])map.fitBounds(bLayers[id].getBounds(),{padding:[30,30]});break;
@@ -686,7 +746,7 @@ document.addEventListener('click',async e=>{
     case 'saveEdit':{const b=byId(S.barrios,editLayer&&editLayer._bid);if(b){b.coords=editLayer.getLatLngs()[0].map(p=>[p.lat,p.lng]);sync('upsert','barrios',bRow(b));toast('Contorno actualizado')}endMode();break}
     case 'datosB':{const b=byId(S.barrios,id);const v=await ask('Datos del barrio',[{k:'nombre',l:'Nombre',req:1},{k:'color',l:'Color',type:'color'},{k:'notas',l:'Notas',type:'textarea'}],b);if(v){Object.assign(b,v,{color:okColor(v.color)});sync('upsert','barrios',bRow(b));drawMap();render()}break}
     case 'delB':{const b=byId(S.barrios,id);const n=S.cons.filter(x=>x.barrioId===id).length;
-      if(await ask('¿Borrar '+b.nombre+'?',[],{},'Borrar',n?`También se borran sus ${plural(n,'construcción','construcciones')} con todas las viviendas.`:'No tiene construcciones cargadas.')){S.barrios=S.barrios.filter(x=>x.id!==id);S.cons=S.cons.filter(x=>x.barrioId!==id);sync('remove','barrios',id);drawMap();render()}break}
+      if(await ask('¿Borrar '+b.nombre+'?',[],{},'Borrar',n?`También se borran sus ${plural(n,'construcción','construcciones')} con todas las viviendas.`:'No tiene construcciones cargadas.')){S.barrios=S.barrios.filter(x=>x.id!==id);{const gone=S.cons.filter(x=>x.barrioId===id).map(x=>x.id);unlinkDets(x=>gone.includes(x.consId))}S.cons=S.cons.filter(x=>x.barrioId!==id);sync('remove','barrios',id);drawMap();render()}break}
     case 'newC':{const v=await consForm('Nueva construcción',{barrioId:id||(S.barrios[0]||{}).id,fecha:today()});if(!v)break;const nc={id:uid(),...v,escuelas:[],equipo:[],log:cleanLog({}),viviendas:[]};S.cons.push(nc);sync('upsert','construcciones',cRow(nc));map.closePopup();tab='cons';sel=nc.id;sub='viviendas';drawMap();render();fitCons(nc);break}
     case 'openC':map.closePopup();tab='cons';sel=id;sub='resumen';drawMap();render();fitCons(byId(S.cons,id));break;
     case 'back':sel=null;drawMap();render();break;
@@ -709,11 +769,11 @@ document.addEventListener('click',async e=>{
     case 'delT':c.log.trabas=c.log.trabas.filter(x=>x.id!==id);saveC(c);break;
     case 'relevar':openTerreno(c,byId(c.viviendas,id));break;
     case 'editC':{const v=await consForm('Editar construcción',c);if(v){Object.assign(c,v);sync('upsert','construcciones',cRow(c));drawMap();render()}break}
-    case 'delC':if(await ask('¿Borrar esta construcción?',[],{},'Borrar',`Se borran también sus ${plural(c.viviendas.length,'vivienda','viviendas')}.`)){S.cons=S.cons.filter(x=>x.id!==c.id);sel=null;sync('remove','construcciones',c.id);drawMap();render()}break;
+    case 'delC':if(await ask('¿Borrar esta construcción?',[],{},'Borrar',`Se borran también sus ${plural(c.viviendas.length,'vivienda','viviendas')}.`)){S.cons=S.cons.filter(x=>x.id!==c.id);sel=null;sync('remove','construcciones',c.id);unlinkDets(x=>x.consId===c.id);drawMap();render()}break;
     case 'addV':setMode('viv','Hacé clic en el mapa donde va cada vivienda.',[{act:'cancel',t:'Listo'}]);map.getContainer().classList.add('crosshair');break;
     case 'zoomV':{const v=byId(c.viviendas,id);map.setView([v.lat,v.lng],19);break}
     case 'editV':{const v=byId(c.viviendas,id);const r=await vivForm('Editar vivienda',v,c);if(r){Object.assign(v,r);sync('upsert','viviendas',vRow(c,v));drawMap();render()}break}
-    case 'delV':{const v=byId(c.viviendas,id);if(await ask('¿Borrar la vivienda de '+v.jefe+'?',[],{},'Borrar')){c.viviendas=c.viviendas.filter(x=>x.id!==id);c.log.camiones.forEach(k=>{k.orden=k.orden.filter(x=>x!==id)});sync('remove','viviendas',id);sync('upsert','construcciones',cRow(c));drawMap();render()}break}
+    case 'delV':{const v=byId(c.viviendas,id);if(await ask('¿Borrar la vivienda de '+v.jefe+'?',[],{},'Borrar')){c.viviendas=c.viviendas.filter(x=>x.id!==id);c.log.camiones.forEach(k=>{k.orden=k.orden.filter(x=>x!==id)});sync('remove','viviendas',id);unlinkDets(x=>x.viviendaId===id);sync('upsert','construcciones',cRow(c));drawMap();render()}break}
     case 'addE':{const v=await ask('Nueva escuela',[{k:'nombre',l:'Nombre',req:1,hint:'Ej. Escuela naranja'},{k:'color',l:'Color',type:'color'}],{color:ESC_COLORS[c.escuelas.length%ESC_COLORS.length]});
       if(v){c.escuelas.push({id:uid(),nombre:v.nombre,color:okColor(v.color)});sync('upsert','construcciones',cRow(c));drawMap();render()}break}
     case 'editE':{const e=byId(c.escuelas,id);const v=await ask('Editar escuela',[{k:'nombre',l:'Nombre',req:1},{k:'color',l:'Color',type:'color'}],e);
