@@ -11,8 +11,8 @@ const CLAVE = 'cambiame';
 
 const TABLES = {
   barrios: ['id', 'nombre', 'color', 'notas', 'coords'],
-  construcciones: ['id', 'barrioId', 'fecha', 'nombre', 'notas'],
-  viviendas: ['id', 'consId', 'jefe', 'adultos', 'menores', 'detalle', 'lat', 'lng']
+  construcciones: ['id', 'barrioId', 'fecha', 'nombre', 'notas', 'escuelas', 'equipo'],
+  viviendas: ['id', 'consId', 'jefe', 'adultos', 'menores', 'detalle', 'lat', 'lng', 'modalidad', 'modNombre', 'escuelaId', 'jcs']
 };
 
 function doGet(e) {
@@ -63,6 +63,12 @@ function sheet_(name) {
     sh.setFrozenRows(1);
     const extra = ss.getSheetByName('Hoja 1') || ss.getSheetByName('Sheet1');
     if (extra && ss.getSheets().length > 1) ss.deleteSheet(extra);
+  }
+  // Si la app sumó columnas nuevas (siempre al final), actualiza el encabezado.
+  const cols = TABLES[name];
+  const head = sh.getRange(1, 1, 1, cols.length).getDisplayValues()[0];
+  if (head.join('|') !== cols.join('|')) {
+    sh.getRange(1, 1, 1, cols.length).setNumberFormat('@').setValues([cols]).setFontWeight('bold');
   }
   return sh;
 }
