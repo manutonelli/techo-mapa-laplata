@@ -61,7 +61,7 @@ summary.hbtn{display:inline-flex;align-items:center}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.sm{min-height:34px;padding:3px 12px;font-size:14px}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
-.btn.wa{background:#25d366;border-color:#25d366;color:#fff}.btn.wa::before{content:"";width:9px;height:9px;border-radius:50%;background:#fff;margin-right:7px}
+.tel{font-weight:600;color:var(--mute);white-space:nowrap}.btn.wa.xs{min-height:26px;padding:1px 9px;font-size:12.5px;vertical-align:1px}.btn.wa{background:#25d366;border-color:#25d366;color:#fff}.btn.wa::before{content:"";width:9px;height:9px;border-radius:50%;background:#fff;margin-right:7px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--ama);outline-offset:2px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .bar .pri{flex:1}
@@ -296,7 +296,7 @@ function clean(raw){
       log:cleanLog(c.logistica||c.log),
       equipo:arr(c.equipo).filter(q=>q&&q.nombre).map(q=>({id:String(q.id||uid()),nombre:String(q.nombre),rol:ROLES.includes(q.rol)?q.rol:'Otro',escuelaId:String(q.escuelaId||'')})),
       viviendas:(Array.isArray(c.viviendas)?c.viviendas:[]).filter(v=>v&&v.lat!==''&&v.lng!==''&&isFinite(v.lat)&&isFinite(v.lng))
-        .map(v=>({id:String(v.id||uid()),jefe:String(v.jefe||''),adultos:num(v.adultos),menores:num(v.menores),detalle:String(v.detalle||''),modalidad:MODS.includes(v.modalidad)?v.modalidad:'Voluntarios',modNombre:String(v.modNombre||''),escuelaId:String(v.escuelaId||''),jcs:arr(v.jcs).map(String).filter(Boolean).slice(0,3),cuads:arr(v.cuads).map(String).filter(Boolean),terreno:cleanTer(v.terreno),lat:+v.lat,lng:+v.lng}))}));
+        .map(v=>({id:String(v.id||uid()),jefe:String(v.jefe||''),telefono:String(v.telefono||''),adultos:num(v.adultos),menores:num(v.menores),detalle:String(v.detalle||''),modalidad:MODS.includes(v.modalidad)?v.modalidad:'Voluntarios',modNombre:String(v.modNombre||''),escuelaId:String(v.escuelaId||''),jcs:arr(v.jcs).map(String).filter(Boolean).slice(0,3),cuads:arr(v.cuads).map(String).filter(Boolean),terreno:cleanTer(v.terreno),lat:+v.lat,lng:+v.lng}))}));
   const dets=(raw&&Array.isArray(raw.dets)?raw.dets:[]).filter(d=>d&&d.lat!==''&&d.lng!==''&&isFinite(d.lat)&&isFinite(d.lng))
     .map(d=>({id:String(d.id||uid()),barrioId:String(d.barrioId||''),jefe:String(d.jefe||''),telefono:String(d.telefono||''),direccion:String(d.direccion||''),visita1:String(d.visita1||''),visita2:String(d.visita2||''),consId:String(d.consId||''),viviendaId:String(d.viviendaId||''),notas:String(d.notas||''),noAsig:String(d.noAsig||d.noAsignada||''),motivo:String(d.motivo||''),lat:+d.lat,lng:+d.lng}));
   const pois=(raw&&Array.isArray(raw.pois)?raw.pois:[]).filter(d=>d&&d.lat!==''&&d.lng!==''&&isFinite(d.lat)&&isFinite(d.lng))
@@ -327,7 +327,7 @@ const dRow=d=>({id:d.id,barrioId:d.barrioId,jefe:d.jefe,telefono:d.telefono,dire
 const pRow=d=>({id:d.id,tipo:d.tipo,nombre:d.nombre,barrioId:d.barrioId,fecha:d.fecha,hora:d.hora,contacto:d.contacto,notas:d.notas,lat:d.lat,lng:d.lng});
 const barrioAt=(lat,lng)=>(S.barrios.find(b=>inside(lat,lng,b.coords))||{}).id||'';
 const cRow=c=>({id:c.id,barrioId:c.barrioId,fecha:c.fecha,nombre:c.nombre,notas:c.notas,escuelas:JSON.stringify(c.escuelas||[]),equipo:JSON.stringify(c.equipo||[]),logistica:JSON.stringify(c.log||{})});
-const vRow=(c,v)=>({id:v.id,consId:c.id,jefe:v.jefe,adultos:v.adultos,menores:v.menores,detalle:v.detalle,modalidad:v.modalidad||'Voluntarios',modNombre:v.modNombre||'',escuelaId:v.escuelaId||'',jcs:JSON.stringify(v.jcs||[]),cuads:JSON.stringify(v.cuads||[]),terreno:JSON.stringify(v.terreno||{}),lat:v.lat,lng:v.lng});
+const vRow=(c,v)=>({id:v.id,consId:c.id,jefe:v.jefe,telefono:v.telefono||'',adultos:v.adultos,menores:v.menores,detalle:v.detalle,modalidad:v.modalidad||'Voluntarios',modNombre:v.modNombre||'',escuelaId:v.escuelaId||'',jcs:JSON.stringify(v.jcs||[]),cuads:JSON.stringify(v.cuads||[]),terreno:JSON.stringify(v.terreno||{}),lat:v.lat,lng:v.lng});
 const fromRows=d=>clean({pois:d.puntos||[],dets:d.detecciones||[],barrios:(d.barrios||[]).map(b=>({...b,coords:parseJ(b.coords)})),cons:(d.construcciones||[]).map(c=>({...c,viviendas:(d.viviendas||[]).filter(v=>v.consId===c.id)}))});
 const toRows=s=>({puntos:(s.pois||[]).map(pRow),detecciones:(s.dets||[]).map(dRow),barrios:s.barrios.map(bRow),construcciones:s.cons.map(cRow),viviendas:s.cons.flatMap(c=>c.viviendas.map(v=>vRow(c,v)))});
 let S={barrios:[],cons:[],dets:[],pois:[]},pending=0;
@@ -408,7 +408,7 @@ function drawMap(){
     c.viviendas.forEach((v,i)=>{
       const es=byId(c.escuelas,v.escuelaId);
       const m=L.marker([v.lat,v.lng],{draggable:!!selC&&!mode,icon:L.divIcon({className:'',html:`<span class="num${selC&&sub==='terreno'&&v.terreno.relevado?' ok':''}" style="--c:${es?es.color:col}">${i+1}</span>`,iconSize:[28,28],iconAnchor:[14,14],popupAnchor:[0,-12]})});
-      m.bindPopup(`<b>${esc(v.jefe)}</b><br>${plural(num(v.adultos),'adulto','adultos')} · ${plural(num(v.menores),'menor','menores')}${v.detalle?'<br>'+esc(v.detalle):''}<br>${esc(modTxt(v))}${es?' · '+esc(es.nombre):''}${v.jcs.length?'<br>JC: '+esc(v.jcs.join(', ')):''}<br><span class="meta">${esc((barrioOf(c)||{}).nombre||'')} · ${fmtDate(c.fecha)}</span>${selC?'<br><span class="meta">Podés arrastrar el punto para corregirlo.</span>':'<br><button class="btn sm" data-act="openC" data-id="'+esc(c.id)+'">Ver construcción</button>'}`);
+      m.bindPopup(`${jefeH(v,0)}${waUrl(vTel(v))?'<br>'+waBtn(vTel(v)):''}<br>${plural(num(v.adultos),'adulto','adultos')} · ${plural(num(v.menores),'menor','menores')}${v.detalle?'<br>'+esc(v.detalle):''}<br>${esc(modTxt(v))}${es?' · '+esc(es.nombre):''}${v.jcs.length?'<br>JC: '+esc(v.jcs.join(', ')):''}<br><span class="meta">${esc((barrioOf(c)||{}).nombre||'')} · ${fmtDate(c.fecha)}</span>${selC?'<br><span class="meta">Podés arrastrar el punto para corregirlo.</span>':'<br><button class="btn sm" data-act="openC" data-id="'+esc(c.id)+'">Ver construcción</button>'}`);
       m.on('click',()=>{if(mode==='ruta'){m.closePopup();setTimeout(()=>addStop(c,v),0)}});
       m.on('dragend',()=>{const ll=m.getLatLng();v.lat=ll.lat;v.lng=ll.lng;sync('upsert','viviendas',vRow(c,v));render()});
       m.addTo(gV);
@@ -511,12 +511,12 @@ function ask(title,fields,vals={},ok='Guardar',msg=''){
 const escOpts=(c,none)=>[{v:'',t:none},...c.escuelas.map(e=>({v:e.id,t:e.nombre}))];
 async function vivForm(t,v,c){
   const jc=v.jcs||[];
-  const r=await ask(t,[{k:'jefe',l:'Jefe/a de familia',req:1},[{k:'adultos',l:'Adultos',type:'number',hint:'18 o más'},{k:'menores',l:'Menores',type:'number',hint:'0 a 17'}],{k:'detalle',l:'Composición familiar',type:'textarea',hint:'Quiénes son, edades, discapacidad, embarazo, etc.'},
+  const r=await ask(t,[[{k:'jefe',l:'Jefe/a de familia',req:1},{k:'telefono',l:'Teléfono',type:'tel',hint:'Sin 0 ni 15',ph:'221 4567890',check:telChk}],[{k:'adultos',l:'Adultos',type:'number',hint:'18 o más'},{k:'menores',l:'Menores',type:'number',hint:'0 a 17'}],{k:'detalle',l:'Composición familiar',type:'textarea',hint:'Quiénes son, edades, discapacidad, embarazo, etc.'},
     [{k:'modalidad',l:'Modalidad',type:'select',opts:MODS.map(m=>({v:m,t:m}))},{k:'modNombre',l:'Nombre',hint:'Escuela, empresa o familia'}],
     ...(c.escuelas.length?[{k:'escuelaId',l:'Escuela',type:'select',opts:escOpts(c,'Sin asignar')}]:[]),
-    [{k:'jc1',l:'JC 1'},{k:'jc2',l:'JC 2'},{k:'jc3',l:'JC 3'}],{k:'cuads',l:'Cuadrilleros/as',type:'textarea',hint:'Separá los nombres con comas'}],{modalidad:'Voluntarios',...v,jc1:jc[0]||'',jc2:jc[1]||'',jc3:jc[2]||'',cuads:(v.cuads||[]).join(', ')});
+    [{k:'jc1',l:'JC 1'},{k:'jc2',l:'JC 2'},{k:'jc3',l:'JC 3'}],{k:'cuads',l:'Cuadrilleros/as',type:'textarea',hint:'Separá los nombres con comas'}],{modalidad:'Voluntarios',...v,telefono:v.id?vTel(v):'',jc1:jc[0]||'',jc2:jc[1]||'',jc3:jc[2]||'',cuads:(v.cuads||[]).join(', ')});
   if(!r)return null;
-  return {jefe:r.jefe,adultos:r.adultos,menores:r.menores,detalle:r.detalle,modalidad:r.modalidad,modNombre:r.modalidad==='Voluntarios'?'':r.modNombre,escuelaId:c.escuelas.length?r.escuelaId:'',jcs:[r.jc1,r.jc2,r.jc3].filter(Boolean),cuads:r.cuads.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean)};
+  return {jefe:r.jefe,telefono:r.telefono,adultos:r.adultos,menores:r.menores,detalle:r.detalle,modalidad:r.modalidad,modNombre:r.modalidad==='Voluntarios'?'':r.modNombre,escuelaId:c.escuelas.length?r.escuelaId:'',jcs:[r.jc1,r.jc2,r.jc3].filter(Boolean),cuads:r.cuads.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean)};
 }
 const poiForm=(t,d)=>ask(t,[{k:'tipo',l:'Tipo de punto',type:'select',opts:POIT.map(x=>({v:x.n,t:x.n}))},{k:'nombre',l:'Nombre o referencia',hint:'Opcional. Ej. "Comedor Los Pibes", "Parada del 273"'},{k:'barrioId',l:'Barrio',type:'select',opts:[{v:'',t:'Sin barrio'},...S.barrios.map(b=>({v:b.id,t:b.nombre}))]},{k:'notas',l:'Notas',type:'textarea'}],d);
 /* teléfono: código de área sin 0 + número sin 15 (10 dígitos) → WhatsApp con 549 */
@@ -634,7 +634,7 @@ function resumenHtml(c){
   <button class="btn danger" style="margin-top:24px" data-act="delC">Borrar construcción</button>`;
 }
 function vivHtml(c){
-  const vs=c.viviendas.map(v=>{const e=byId(c.escuelas,v.escuelaId);return `<li class="card">${pinOf(c,v)}<div><b>${esc(v.jefe)}</b> ${tag(e)}<div class="meta">${plural(num(v.adultos),'adulto','adultos')} · ${plural(num(v.menores),'menor','menores')}</div>${v.detalle?'<div>'+esc(v.detalle)+'</div>':''}<div class="meta">${esc(modTxt(v))}${v.jcs.length?' · JC: '+esc(v.jcs.join(', ')):''}</div>${v.cuads.length?'<div class="meta">Cuadrilla: '+esc(v.cuads.join(', '))+'</div>':''}${(d=>d?'<div class="meta">'+esc([d.direccion,d.telefono&&'Tel: '+telTxt(d.telefono)].filter(Boolean).join(' · '))+'</div>':'')(S.dets.find(d=>d.viviendaId===v.id))}${isOut(c,v)?'<div class="out">Está fuera del contorno del barrio</div>':''}</div>
+  const vs=c.viviendas.map(v=>{const e=byId(c.escuelas,v.escuelaId);return `<li class="card">${pinOf(c,v)}<div>${jefeH(v)} ${tag(e)}<div class="meta">${plural(num(v.adultos),'adulto','adultos')} · ${plural(num(v.menores),'menor','menores')}</div>${v.detalle?'<div>'+esc(v.detalle)+'</div>':''}<div class="meta">${esc(modTxt(v))}${v.jcs.length?' · JC: '+esc(v.jcs.join(', ')):''}</div>${v.cuads.length?'<div class="meta">Cuadrilla: '+esc(v.cuads.join(', '))+'</div>':''}${(d=>d&&d.direccion?'<div class="meta">'+esc(d.direccion)+'</div>':'')(S.dets.find(d=>d.viviendaId===v.id))}${isOut(c,v)?'<div class="out">Está fuera del contorno del barrio</div>':''}</div>
     <div class="acts"><button class="btn sm" data-act="zoomV" data-id="${esc(v.id)}">Ver</button><button class="btn sm" data-act="editV" data-id="${esc(v.id)}">Editar</button><button class="btn sm danger" data-act="delV" data-id="${esc(v.id)}">Borrar</button></div></li>`}).join('');
   const escs=c.escuelas.map(e=>{const nv=c.viviendas.filter(v=>v.escuelaId===e.id).length;const gente=c.equipo.filter(q=>q.escuelaId===e.id).map(q=>q.nombre);
     return `<li class="card"><div class="row"><span class="dot" style="background:${e.color}"></span><span><b>${esc(e.nombre)}</b><small>${plural(nv,'vivienda','viviendas')}${gente.length?' · '+esc(gente.join(', ')):''}</small></span></div>
@@ -653,7 +653,7 @@ function equipoHtml(c){
 function logHtml(c){
   const lg=c.log;
   const ks=lg.camiones.map(k=>{const st=k.orden.map((id,i)=>{const v=byId(c.viviendas,id);if(!v)return '';const d=k.id+'|'+i;
-      return `<li>${pinOf(c,v)}<span>${i+1}º · ${esc(v.jefe)}</span><span class="acts"><button class="btn sm" data-act="upS" data-id="${esc(d)}" aria-label="Subir">↑</button><button class="btn sm" data-act="dnS" data-id="${esc(d)}" aria-label="Bajar">↓</button><button class="btn sm danger" data-act="rmS" data-id="${esc(d)}" aria-label="Sacar">✕</button></span></li>`}).join('');
+      return `<li>${pinOf(c,v)}<span>${i+1}º · ${jefeH(v,0)}</span><span class="acts"><button class="btn sm" data-act="upS" data-id="${esc(d)}" aria-label="Subir">↑</button><button class="btn sm" data-act="dnS" data-id="${esc(d)}" aria-label="Bajar">↓</button><button class="btn sm danger" data-act="rmS" data-id="${esc(d)}" aria-label="Sacar">✕</button></span></li>`}).join('');
     const falta=c.viviendas.filter(v=>!k.orden.includes(v.id)).length;
     return `<li class="card"><div class="row"><span class="dot" style="background:${k.color}"></span><span><b>${esc(k.nombre)}</b><small>${plural(k.orden.length,'parada','paradas')}${falta?' · faltan '+falta:''}${k.camino.length>1?' · camino dibujado':''}</small></span></div>${k.notas?'<div class="meta">'+esc(k.notas)+'</div>':''}
       ${st?`<ol class="stops">${st}</ol>`:''}
@@ -667,10 +667,12 @@ function logHtml(c){
   <div class="sech"><h3>Trabas en las calles</h3><span class="acts" style="margin:0"><button class="btn sm" data-act="trabaP">+ Punto</button><button class="btn sm" data-act="trabaT">+ Tramo</button></span></div>
   ${ts?`<ul class="list">${ts}</ul>`:'<div class="empty">Marcá calles cortadas, inundadas o complicadas que los camiones tienen que evitar. Se ven en rojo en el mapa.</div>'}`;
 }
+const vTel=v=>v.telefono||((S.dets.find(d=>d.viviendaId===v.id)||{}).telefono)||'';
+const jefeH=(v,wa=1)=>{const t=vTel(v);return `<b>${esc(v.jefe)}</b>${t?` <span class="tel">· ${esc(telTxt(t))}</span>${wa?' '+waBtn(t).replace('btn sm wa','btn sm wa xs'):''}`:''}`};
 const famTxt=T=>[T.fDesc&&'Descargan '+T.fDesc,T.fCons&&'construyen '+T.fCons,T.comen&&'comen '+T.comen,T.banio&&(T.banio==='Sí'?'tiene baño':'sin baño'),T.cocina&&(T.cocina==='Sí'?'tiene para cocinar':'sin para cocinar')].filter(Boolean).join(' · ');
 function terHtml(c){
   const V=c.viviendas,rel=V.filter(v=>v.terreno.relevado).length;
-  const li=V.map(v=>{const T=v.terreno,cp=compl(v);return `<li class="card">${pinOf(c,v)}<div><b>${esc(v.jefe)}</b> ${T.relevado?'<span class="tag" style="--c:#2a9d5c">Relevado</span>':'<span class="tag" style="--c:#8a99a8">Sin relevar</span>'}
+  const li=V.map(v=>{const T=v.terreno,cp=compl(v);return `<li class="card">${pinOf(c,v)}<div>${jefeH(v)} ${T.relevado?'<span class="tag" style="--c:#2a9d5c">Relevado</span>':'<span class="tag" style="--c:#8a99a8">Sin relevar</span>'}
     <div class="meta">${[T.por&&'Relevó '+esc(T.por),T.fecha&&fmtDate(T.fecha),T.pil.some(Boolean)&&T.pil.filter(Boolean).length+'/15 pilotes'].filter(Boolean).join(' · ')||'Sin datos todavía'}</div>${famTxt(T)?'<div class="meta">'+famTxt(T)+'</div>':''}${cp.length?'<div class="out">'+esc(cp.join(' · '))+'</div>':''}${T.obs?'<div>'+esc(T.obs)+'</div>':''}</div>
     <div class="acts"><button class="btn sm pri" data-act="relevar" data-id="${esc(v.id)}">${T.relevado||T.items.length?'Ver croquis':'Relevar terreno'}</button><button class="btn sm" data-act="zoomV" data-id="${esc(v.id)}">Ver en el mapa</button></div></li>`}).join('');
   return `<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="house" style="--c:var(--vio)"><b>${rel}/${V.length}</b><span>terrenos relevados</span></div><div class="house" style="--c:var(--roj)"><b>${V.filter(v=>compl(v).length).length}</b><span>con complicaciones</span></div><div class="house" style="--c:var(--ama);color:var(--ink)"><b>${V.reduce((a,v)=>a+(v.terreno.comen||0),0)}</b><span>familia para comer</span></div></div>
@@ -702,7 +704,7 @@ function terPdf(c,v,T){const b=barrioOf(c)||{},vv=T.viv,r1=x=>Math.round(x*10)/1
 <style>@page{size:A4;margin:14mm}body{font:13px Montserrat,sans-serif;color:#1d1d1b;margin:0}h1{font:600 24px Fredoka,sans-serif;color:#0092dd;margin:0}.sub{color:#5c6670;margin:2px 0 12px}.g{display:grid;grid-template-columns:62% 1fr;gap:14px;align-items:start}svg{width:100%;height:auto;max-height:225mm}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px 0;border-bottom:1px solid #ddd;vertical-align:top}th{color:#5c6670;font-weight:700;width:46%}h2{font:600 15px Fredoka,sans-serif;margin:14px 0 6px}ul{list-style:none;padding:0;margin:0}li{display:flex;gap:6px;align-items:center;margin:4px 0}.s{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;color:#fff;font:700 10px Fredoka,sans-serif;flex:none}
 .pt td{border:1px solid #ddd;text-align:center;padding:4px 2px}.pt small{color:#8a99a8;font-size:9px}.meta2{color:#5c6670;font-size:11px;margin-top:3px}.foot{margin-top:10px;color:#5c6670;font-size:11px}${CRO_CSS}</style></head><body>
-<h1>Relevamiento de terreno · ${esc(v.jefe)}</h1><div class="sub">${esc(b.nombre||'')} · ${esc(c.nombre||ccName(c))} · ${esc(longDate(c.fecha))}</div>
+<h1>Relevamiento de terreno · ${esc(v.jefe)}${vTel(v)?' · '+esc(telTxt(vTel(v))):''}</h1><div class="sub">${esc(b.nombre||'')} · ${esc(c.nombre||ccName(c))} · ${esc(longDate(c.fecha))}</div>
 <div class="g"><svg viewBox="-1.6 -1.6 ${T.frente+3.2} ${T.fondo+3.2}" xmlns="http://www.w3.org/2000/svg">${croSvg(T,null)}</svg><div><table>
 ${row('Desnivel',T.desnivel)}${row('¿Se inunda?',T.inunda)}${row('Acceso para descargar',T.acceso)}${row('Distancia a la calle',T.distCalle?T.distCalle+' m':'')}${row('¿Demoler o desarmar?',T.demoler)}${row('¿Tiene escombro?',T.escombro)}${row('¿Tiene escalera?',T.escalera)}${row('Familia para descargar',T.fDesc||'')}${row('Familia para construir',T.fCons||'')}${row('¿Tiene baño?',T.banio)}${row('¿Tiene para cocinar?',T.cocina)}${row('Son para comer',T.comen||'')}${row('Relevó',T.por)}${row('Fecha',T.fecha?fmtDate(T.fecha):'')}${row('Estado',T.relevado?'Relevamiento completo':'Incompleto')}</table>
 ${T.pil.some(Boolean)?'<h2>Pilotes (cm)</h2><table class="pt">'+(n=>Array.from({length:15/n},(_,r)=>r)).call(0,vv.w>=vv.h?5:3).map((r,_,a)=>'<tr>'+Array.from({length:15/a.length},(_,c)=>c).map(c=>{const i=r*(15/a.length)+c;return '<td><small>'+(i+1)+'</small> '+(T.pil[i]||'—')+'</td>'}).join('')+'</tr>').join('')+'</table><div class="meta2">'+T.pil.filter(Boolean).length+'/15 cargados</div>':''}
@@ -720,7 +722,7 @@ function openTerreno(c,v){
   const d=$('#ter');
   const mons=c.equipo.filter(q=>q.rol==='Monitor/a').map(q=>q.nombre);
   const sel_=(k,l,opts)=>`<label>${l}<select name="${k}"><option value="">—</option>${opts.map(o=>`<option${T[k]===o?' selected':''}>${o}</option>`).join('')}</select></label>`;
-  d.innerHTML=`<form class="terw"><div class="terh"><h3>Terreno de ${esc(v.jefe)}</h3><button type="button" class="btn sm" id="tpdf">Exportar PDF</button><button type="button" class="btn sm" id="tx">Cancelar</button><button class="btn sm pri">Guardar</button></div>
+  d.innerHTML=`<form class="terw"><div class="terh"><h3>Terreno de ${esc(v.jefe)}${vTel(v)?' · '+esc(telTxt(vTel(v))):''}</h3><button type="button" class="btn sm" id="tpdf">Exportar PDF</button><button type="button" class="btn sm" id="tx">Cancelar</button><button class="btn sm pri">Guardar</button></div>
    <div class="terg"><div class="terf">
     <div class="two"><label>Frente aprox. (m)<input name="frente" inputmode="decimal" value="${T.frente}"></label><label>Fondo aprox. (m)<input name="fondo" inputmode="decimal" value="${T.fondo}"></label></div>
     <div class="two">${sel_('desnivel','Desnivel',['No','Leve','Fuerte'])}${sel_('inunda','¿Se inunda?',['No','A veces','Sí'])}</div>
@@ -859,7 +861,7 @@ document.addEventListener('click',async e=>{
       const cs=[...S.cons].sort((x,y)=>(y.barrioId===d.barrioId)-(x.barrioId===d.barrioId)||(y.fecha||'').localeCompare(x.fecha||''));
       const v=await ask('Asignar a una construcción',[{k:'consId',l:'Construcción',type:'select',opts:cs.map(c=>({v:c.id,t:(c.nombre||ccName(c))+' · '+((barrioOf(c)||{}).nombre||'')+' · '+fmtDate(c.fecha)}))}],{consId:cs[0].id},'Asignar',`${d.jefe} pasa a ser una vivienda de esa construcción. Después completás ahí la composición familiar, la escuela y los JC.`);
       if(!v)break;const c=byId(S.cons,v.consId);
-      const nv={id:uid(),jefe:d.jefe,adultos:0,menores:0,detalle:d.notas,modalidad:'Voluntarios',modNombre:'',escuelaId:'',jcs:[],cuads:[],terreno:cleanTer({}),lat:d.lat,lng:d.lng};
+      const nv={id:uid(),jefe:d.jefe,telefono:d.telefono,adultos:0,menores:0,detalle:d.notas,modalidad:'Voluntarios',modNombre:'',escuelaId:'',jcs:[],cuads:[],terreno:cleanTer({}),lat:d.lat,lng:d.lng};
       c.viviendas.push(nv);d.consId=c.id;d.viviendaId=nv.id;d.noAsig='';d.motivo='';sync('upsert','viviendas',vRow(c,nv));sync('upsert','detecciones',dRow(d));drawMap();render();toast('Asignada a '+(c.nombre||ccName(c)));break}
     case 'noD':{const d=byId(S.dets,id);const v=await ask('No asignar a '+d.jefe,[{k:'motivo',l:'Motivo',hint:'Opcional'}],{},'No asignar','Queda registrada como no asignada: no se le construye en esta etapa.');
       if(v){d.noAsig=today();d.motivo=v.motivo;sync('upsert','detecciones',dRow(d));drawMap();render()}break}
