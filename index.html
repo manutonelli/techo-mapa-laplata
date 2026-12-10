@@ -267,7 +267,7 @@ function clean(raw){
       viviendas:(Array.isArray(c.viviendas)?c.viviendas:[]).filter(v=>v&&v.lat!==''&&v.lng!==''&&isFinite(v.lat)&&isFinite(v.lng))
         .map(v=>({id:String(v.id||uid()),jefe:String(v.jefe||''),adultos:num(v.adultos),menores:num(v.menores),detalle:String(v.detalle||''),modalidad:MODS.includes(v.modalidad)?v.modalidad:'Voluntarios',modNombre:String(v.modNombre||''),escuelaId:String(v.escuelaId||''),jcs:arr(v.jcs).map(String).filter(Boolean).slice(0,3),cuads:arr(v.cuads).map(String).filter(Boolean),terreno:cleanTer(v.terreno),lat:+v.lat,lng:+v.lng}))}));
   const dets=(raw&&Array.isArray(raw.dets)?raw.dets:[]).filter(d=>d&&d.lat!==''&&d.lng!==''&&isFinite(d.lat)&&isFinite(d.lng))
-    .map(d=>({id:String(d.id||uid()),barrioId:String(d.barrioId||''),jefe:String(d.jefe||''),telefono:String(d.telefono||''),direccion:String(d.direccion||''),visita1:String(d.visita1||''),visita2:String(d.visita2||''),consId:String(d.consId||''),viviendaId:String(d.viviendaId||''),notas:String(d.notas||''),lat:+d.lat,lng:+d.lng}));
+    .map(d=>({id:String(d.id||uid()),barrioId:String(d.barrioId||''),jefe:String(d.jefe||''),telefono:String(d.telefono||''),direccion:String(d.direccion||''),visita1:String(d.visita1||''),visita2:String(d.visita2||''),consId:String(d.consId||''),viviendaId:String(d.viviendaId||''),notas:String(d.notas||''),noAsig:String(d.noAsig||d.noAsignada||''),motivo:String(d.motivo||''),lat:+d.lat,lng:+d.lng}));
   return {barrios,cons,dets};
 }
 /* Con config.js apuntando a la URL de Apps Script, los datos viven en la planilla compartida; sin eso, solo en este navegador. */
@@ -288,10 +288,9 @@ async function call(fn,...args){
 const parseJ=s=>{try{return typeof s==='string'?JSON.parse(s):s}catch(e){return []}};
 const bRow=b=>({id:b.id,nombre:b.nombre,color:b.color,notas:b.notas,coords:JSON.stringify(b.coords.map(p=>[+p[0].toFixed(7),+p[1].toFixed(7)]))});
 const detVivienda=d=>{const c=byId(S.cons,d.consId);return c?byId(c.viviendas,d.viviendaId):null};
-const detEstado=d=>detVivienda(d)?'Asignada':d.visita2?'2ª visita':d.visita1?'1ª visita':'Sin visitar';
-const DETC={'Sin visitar':'#8a99a8','1ª visita':'var(--ama)','2ª visita':'var(--pri)','Asignada':'var(--ver)'};
-const DETHEX={'Sin visitar':'#8a99a8','1ª visita':'#fdc533','2ª visita':'#0092dd','Asignada':'#2fac66'};
-const dRow=d=>({id:d.id,barrioId:d.barrioId,jefe:d.jefe,telefono:d.telefono,direccion:d.direccion,visita1:d.visita1,visita2:d.visita2,estado:detEstado(d),consId:d.consId,viviendaId:d.viviendaId,notas:d.notas,lat:d.lat,lng:d.lng});
+const detEstado=d=>detVivienda(d)?'Asignada':d.noAsig?'No asignada':d.visita2?'2ª visita':d.visita1?'1ª visita':'Sin visitar';
+const DETHEX={'Sin visitar':'#8a99a8','1ª visita':'#fdc533','2ª visita':'#0092dd','Asignada':'#e94362','No asignada':'#1d1d1b'};
+const dRow=d=>({id:d.id,barrioId:d.barrioId,jefe:d.jefe,telefono:d.telefono,direccion:d.direccion,visita1:d.visita1,visita2:d.visita2,estado:detEstado(d),consId:d.consId,viviendaId:d.viviendaId,notas:d.notas,noAsignada:d.noAsig,motivo:d.motivo,lat:d.lat,lng:d.lng});
 const barrioAt=(lat,lng)=>(S.barrios.find(b=>inside(lat,lng,b.coords))||{}).id||'';
 const cRow=c=>({id:c.id,barrioId:c.barrioId,fecha:c.fecha,nombre:c.nombre,notas:c.notas,escuelas:JSON.stringify(c.escuelas||[]),equipo:JSON.stringify(c.equipo||[]),logistica:JSON.stringify(c.log||{})});
 const vRow=(c,v)=>({id:v.id,consId:c.id,jefe:v.jefe,adultos:v.adultos,menores:v.menores,detalle:v.detalle,modalidad:v.modalidad||'Voluntarios',modNombre:v.modNombre||'',escuelaId:v.escuelaId||'',jcs:JSON.stringify(v.jcs||[]),cuads:JSON.stringify(v.cuads||[]),terreno:JSON.stringify(v.terreno||{}),lat:v.lat,lng:v.lng});
@@ -510,16 +509,16 @@ function render(){
 function detHtml(){
   const D=S.dets,cnt=st=>D.filter(d=>detEstado(d)===st).length;
   const k=(b,t,col,dk)=>`<div class="house${dk?' dk':''}" style="--c:${col}"><b>${b}</b><span>${t}</span></div>`;
-  const ests=['todas','Sin visitar','1ª visita','2ª visita','Asignada'];
+  const ests=['todas','Sin visitar','1ª visita','2ª visita','Asignada','No asignada'];
   const list=D.filter(d=>detFilter==='todas'||detEstado(d)===detFilter);
   const groups=[...S.barrios.map(b=>({b,ds:list.filter(d=>d.barrioId===b.id)})),{b:{id:'',nombre:'Sin barrio',color:'#8a99a8'},ds:list.filter(d=>!byId(S.barrios,d.barrioId))}].filter(g=>g.ds.length);
   const card=d=>{const st=detEstado(d),c=byId(S.cons,d.consId),vv=detVivienda(d);
     const vis=(n,f)=>d[f]?`<span class="tag" style="--c:var(--azul)">${n} visita ${fmtDate(d[f]).slice(0,5)}</span>`:`<button class="btn sm" data-act="vis${n[0]}" data-id="${esc(d.id)}">Marcar ${n} visita</button>`;
     return `<li class="card"><div class="row"><span class="det" style="--c:${DETHEX[st]}"></span><span><b>${esc(d.jefe)}</b><small>${esc(d.direccion||'Sin dirección')}${d.telefono?' · Tel: '+esc(d.telefono):''}</small></span></div>
     ${d.notas?'<div class="meta" style="margin-top:4px">'+esc(d.notas)+'</div>':''}
-    <div class="acts">${vv?`<span class="tag" style="--c:var(--ver)">Asignada · ${esc(c.nombre||ccName(c))}</span>`:vis('1ª','visita1')+vis('2ª','visita2')}</div>
-    <div class="acts"><button class="btn sm" data-act="zoomD" data-id="${esc(d.id)}">Ver</button><button class="btn sm" data-act="editD" data-id="${esc(d.id)}">Editar</button>${vv?`<button class="btn sm pri" data-act="openC" data-id="${esc(c.id)}">Ver construcción</button><button class="btn sm" data-act="unasD" data-id="${esc(d.id)}">Quitar asignación</button>`:`<button class="btn sm pri" data-act="asigD" data-id="${esc(d.id)}">Asignar a construcción</button>`}<button class="btn sm danger" data-act="delD" data-id="${esc(d.id)}">Borrar</button></div></li>`};
-  return `<div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr))">${k(D.length,'detectadas','var(--ros)')}${k(D.filter(d=>d.visita1).length,'con 1ª visita','var(--ama)',1)}${k(D.filter(d=>d.visita2).length,'con 2ª visita','var(--pri)')}${k(cnt('Asignada'),'asignadas','var(--ver)')}</div>
+    <div class="acts">${vv?`<span class="tag" style="--c:var(--roj)">Asignada · ${esc(c.nombre||ccName(c))}</span>`:st==='No asignada'?`<span class="tag" style="--c:var(--ink)">No asignada${d.motivo?' · '+esc(d.motivo):''}</span>`:vis('1ª','visita1')+vis('2ª','visita2')}</div>
+    <div class="acts"><button class="btn sm" data-act="zoomD" data-id="${esc(d.id)}">Ver</button><button class="btn sm" data-act="editD" data-id="${esc(d.id)}">Editar</button>${vv?`<button class="btn sm pri" data-act="openC" data-id="${esc(c.id)}">Ver construcción</button><button class="btn sm" data-act="unasD" data-id="${esc(d.id)}">Quitar asignación</button>`:st==='No asignada'?`<button class="btn sm" data-act="reD" data-id="${esc(d.id)}">Deshacer no asignar</button>`:`<button class="btn sm pri" data-act="asigD" data-id="${esc(d.id)}">Asignar a construcción</button><button class="btn sm" data-act="noD" data-id="${esc(d.id)}">No asignar</button>`}<button class="btn sm danger" data-act="delD" data-id="${esc(d.id)}">Borrar</button></div></li>`};
+  return `<div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr))">${k(D.length,'detectadas','var(--ros)')}${k(D.filter(d=>d.visita1).length,'con 1ª visita','var(--ama)',1)}${k(D.filter(d=>d.visita2).length,'con 2ª visita','var(--pri)')}${k(cnt('Asignada'),'asignadas','var(--roj)')}</div>
   <div class="chips">${ests.map(e=>`<button class="chip${detFilter===e?' on':''}" data-act="detF" data-id="${e}">${e==='todas'?'Todas':e}${e==='todas'?'':' · '+cnt(e)}</button>`).join('')}</div>
   ${D.length?(groups.length?groups.map(g=>`<div class="sech"><h3><span class="dot" style="background:${okColor(g.b.color)}"></span>${esc(g.b.nombre)}</h3><span class="meta">${g.ds.length}</span></div><ul class="list">${g.ds.map(card).join('')}</ul>`).join(''):'<div class="empty">Ninguna vivienda con ese estado.</div>')
    :'<div class="empty"><b>Todavía no hay viviendas detectadas.</b><br>Tocá “Marcar vivienda” y después el lugar en el mapa. Cargás jefa/e de familia, teléfono, dirección y las visitas. Cuando se confirma que se construye, la asignás a una construcción.</div>'}`;
@@ -734,7 +733,10 @@ document.addEventListener('click',async e=>{
       const v=await ask('Asignar a una construcción',[{k:'consId',l:'Construcción',type:'select',opts:cs.map(c=>({v:c.id,t:(c.nombre||ccName(c))+' · '+((barrioOf(c)||{}).nombre||'')+' · '+fmtDate(c.fecha)}))}],{consId:cs[0].id},'Asignar',`${d.jefe} pasa a ser una vivienda de esa construcción. Después completás ahí la composición familiar, la escuela y los JC.`);
       if(!v)break;const c=byId(S.cons,v.consId);
       const nv={id:uid(),jefe:d.jefe,adultos:0,menores:0,detalle:d.notas,modalidad:'Voluntarios',modNombre:'',escuelaId:'',jcs:[],cuads:[],terreno:cleanTer({}),lat:d.lat,lng:d.lng};
-      c.viviendas.push(nv);d.consId=c.id;d.viviendaId=nv.id;sync('upsert','viviendas',vRow(c,nv));sync('upsert','detecciones',dRow(d));drawMap();render();toast('Asignada a '+(c.nombre||ccName(c)));break}
+      c.viviendas.push(nv);d.consId=c.id;d.viviendaId=nv.id;d.noAsig='';d.motivo='';sync('upsert','viviendas',vRow(c,nv));sync('upsert','detecciones',dRow(d));drawMap();render();toast('Asignada a '+(c.nombre||ccName(c)));break}
+    case 'noD':{const d=byId(S.dets,id);const v=await ask('No asignar a '+d.jefe,[{k:'motivo',l:'Motivo',hint:'Opcional'}],{},'No asignar','Queda registrada como no asignada: no se le construye en esta etapa.');
+      if(v){d.noAsig=today();d.motivo=v.motivo;sync('upsert','detecciones',dRow(d));drawMap();render()}break}
+    case 'reD':{const d=byId(S.dets,id);d.noAsig='';d.motivo='';sync('upsert','detecciones',dRow(d));drawMap();render();break}
     case 'unasD':{const d=byId(S.dets,id);const c=byId(S.cons,d.consId);
       if(!await ask('¿Quitar la asignación?',[],{},'Quitar','También se saca la vivienda de la construcción, con lo que se le haya cargado ahí.'))break;
       if(c){c.viviendas=c.viviendas.filter(x=>x.id!==d.viviendaId);c.log.camiones.forEach(k=>{k.orden=k.orden.filter(x=>x!==d.viviendaId)});sync('remove','viviendas',d.viviendaId);sync('upsert','construcciones',cRow(c))}
