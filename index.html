@@ -270,7 +270,7 @@ function cleanLog(raw){const o=obj(raw);
     trabas:(Array.isArray(o.trabas)?o.trabas:[]).filter(t=>t&&t.id&&Array.isArray(t.pts)).map(t=>({id:String(t.id),tipo:TRABAS.includes(t.tipo)?t.tipo:'Otra',nota:String(t.nota||''),pts:t.pts.filter(okLL).map(q=>[+q[0],+q[1]])})).filter(t=>t.pts.length)}}
 function cleanTer(raw){const o=obj(raw);const vv=o.viv&&typeof o.viv==='object'?o.viv:null;
   return {relevado:!!o.relevado,fecha:String(o.fecha||''),por:String(o.por||''),frente:num1(o.frente),fondo:num1(o.fondo),
-    desnivel:pick(o.desnivel,['No','Leve','Fuerte']),inunda:pick(o.inunda,['No','A veces','Sí']),acceso:pick(o.acceso,['Fácil','Difícil']),distCalle:num1(o.distCalle),demoler:pick(o.demoler,['No','Sí']),escombro:pick(o.escombro,['No','Sí']),escalera:pick(o.escalera,['No','Sí']),obs:String(o.obs||''),
+    desnivel:pick(o.desnivel,['No','Leve','Fuerte']),inunda:pick(o.inunda,['No','A veces','Sí']),acceso:pick(o.acceso,['Fácil','Difícil']),distCalle:num1(o.distCalle),demoler:pick(o.demoler,['No','Sí']),escombro:pick(o.escombro,['No','Sí']),escalera:pick(o.escalera,['No','Sí']),fDesc:num1(o.fDesc),fCons:num1(o.fCons),comen:num1(o.comen),banio:pick(o.banio,['No','Sí']),cocina:pick(o.cocina,['No','Sí']),obs:String(o.obs||''),
     viv:vv?{x:num1(vv.x),y:num1(vv.y),w:num1(vv.w)||6,h:num1(vv.h)||3}:null,
     items:(Array.isArray(o.items)?o.items:[]).filter(i=>i&&i.id).map(i=>({id:String(i.id),t:itemT(i.t).t,x:num1(i.x),y:num1(i.y),nota:String(i.nota||'')})),
     pil:Array.from({length:15},(_,i)=>{const x=Array.isArray(o.pil)?num1(o.pil[i]):0;return x?Math.round(x):''}),
@@ -667,12 +667,13 @@ function logHtml(c){
   <div class="sech"><h3>Trabas en las calles</h3><span class="acts" style="margin:0"><button class="btn sm" data-act="trabaP">+ Punto</button><button class="btn sm" data-act="trabaT">+ Tramo</button></span></div>
   ${ts?`<ul class="list">${ts}</ul>`:'<div class="empty">Marcá calles cortadas, inundadas o complicadas que los camiones tienen que evitar. Se ven en rojo en el mapa.</div>'}`;
 }
+const famTxt=T=>[T.fDesc&&'Descargan '+T.fDesc,T.fCons&&'construyen '+T.fCons,T.comen&&'comen '+T.comen,T.banio&&(T.banio==='Sí'?'tiene baño':'sin baño'),T.cocina&&(T.cocina==='Sí'?'tiene para cocinar':'sin para cocinar')].filter(Boolean).join(' · ');
 function terHtml(c){
   const V=c.viviendas,rel=V.filter(v=>v.terreno.relevado).length;
   const li=V.map(v=>{const T=v.terreno,cp=compl(v);return `<li class="card">${pinOf(c,v)}<div><b>${esc(v.jefe)}</b> ${T.relevado?'<span class="tag" style="--c:#2a9d5c">Relevado</span>':'<span class="tag" style="--c:#8a99a8">Sin relevar</span>'}
-    <div class="meta">${[T.por&&'Relevó '+esc(T.por),T.fecha&&fmtDate(T.fecha),T.pil.some(Boolean)&&T.pil.filter(Boolean).length+'/15 pilotes'].filter(Boolean).join(' · ')||'Sin datos todavía'}</div>${cp.length?'<div class="out">'+esc(cp.join(' · '))+'</div>':''}${T.obs?'<div>'+esc(T.obs)+'</div>':''}</div>
+    <div class="meta">${[T.por&&'Relevó '+esc(T.por),T.fecha&&fmtDate(T.fecha),T.pil.some(Boolean)&&T.pil.filter(Boolean).length+'/15 pilotes'].filter(Boolean).join(' · ')||'Sin datos todavía'}</div>${famTxt(T)?'<div class="meta">'+famTxt(T)+'</div>':''}${cp.length?'<div class="out">'+esc(cp.join(' · '))+'</div>':''}${T.obs?'<div>'+esc(T.obs)+'</div>':''}</div>
     <div class="acts"><button class="btn sm pri" data-act="relevar" data-id="${esc(v.id)}">${T.relevado||T.items.length?'Ver croquis':'Relevar terreno'}</button><button class="btn sm" data-act="zoomV" data-id="${esc(v.id)}">Ver en el mapa</button></div></li>`}).join('');
-  return `<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="house" style="--c:var(--vio)"><b>${rel}/${V.length}</b><span>terrenos relevados</span></div><div class="house" style="--c:var(--roj)"><b>${V.filter(v=>compl(v).length).length}</b><span>con complicaciones</span></div></div>
+  return `<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="house" style="--c:var(--vio)"><b>${rel}/${V.length}</b><span>terrenos relevados</span></div><div class="house" style="--c:var(--roj)"><b>${V.filter(v=>compl(v).length).length}</b><span>con complicaciones</span></div><div class="house" style="--c:var(--ama);color:var(--ink)"><b>${V.reduce((a,v)=>a+(v.terreno.comen||0),0)}</b><span>familia para comer</span></div></div>
   ${V.length?`<ol class="viv">${li}</ol>`:'<div class="empty">Primero ubicá las viviendas en la pestaña Viviendas.</div>'}`;
 }
 
@@ -703,7 +704,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px 0;bo
 .pt td{border:1px solid #ddd;text-align:center;padding:4px 2px}.pt small{color:#8a99a8;font-size:9px}.meta2{color:#5c6670;font-size:11px;margin-top:3px}.foot{margin-top:10px;color:#5c6670;font-size:11px}${CRO_CSS}</style></head><body>
 <h1>Relevamiento de terreno · ${esc(v.jefe)}</h1><div class="sub">${esc(b.nombre||'')} · ${esc(c.nombre||ccName(c))} · ${esc(longDate(c.fecha))}</div>
 <div class="g"><svg viewBox="-1.6 -1.6 ${T.frente+3.2} ${T.fondo+3.2}" xmlns="http://www.w3.org/2000/svg">${croSvg(T,null)}</svg><div><table>
-${row('Desnivel',T.desnivel)}${row('¿Se inunda?',T.inunda)}${row('Acceso para descargar',T.acceso)}${row('Distancia a la calle',T.distCalle?T.distCalle+' m':'')}${row('¿Demoler o desarmar?',T.demoler)}${row('¿Tiene escombro?',T.escombro)}${row('¿Tiene escalera?',T.escalera)}${row('Relevó',T.por)}${row('Fecha',T.fecha?fmtDate(T.fecha):'')}${row('Estado',T.relevado?'Relevamiento completo':'Incompleto')}</table>
+${row('Desnivel',T.desnivel)}${row('¿Se inunda?',T.inunda)}${row('Acceso para descargar',T.acceso)}${row('Distancia a la calle',T.distCalle?T.distCalle+' m':'')}${row('¿Demoler o desarmar?',T.demoler)}${row('¿Tiene escombro?',T.escombro)}${row('¿Tiene escalera?',T.escalera)}${row('Familia para descargar',T.fDesc||'')}${row('Familia para construir',T.fCons||'')}${row('¿Tiene baño?',T.banio)}${row('¿Tiene para cocinar?',T.cocina)}${row('Son para comer',T.comen||'')}${row('Relevó',T.por)}${row('Fecha',T.fecha?fmtDate(T.fecha):'')}${row('Estado',T.relevado?'Relevamiento completo':'Incompleto')}</table>
 ${T.pil.some(Boolean)?'<h2>Pilotes (cm)</h2><table class="pt">'+(n=>Array.from({length:15/n},(_,r)=>r)).call(0,vv.w>=vv.h?5:3).map((r,_,a)=>'<tr>'+Array.from({length:15/a.length},(_,c)=>c).map(c=>{const i=r*(15/a.length)+c;return '<td><small>'+(i+1)+'</small> '+(T.pil[i]||'—')+'</td>'}).join('')+'</tr>').join('')+'</table><div class="meta2">'+T.pil.filter(Boolean).length+'/15 cargados</div>':''}
 ${shs?'<h2>Referencias dibujadas</h2><ul>'+shs+'</ul>':''}${items?'<h2>Elementos del terreno</h2><ul>'+items+'</ul>':''}${T.obs?'<h2>Observaciones</h2><div>'+esc(T.obs).replace(/\n/g,'<br>')+'</div>':''}</div></div>
 <div class="foot">TECHO La Plata · croquis aproximado, no está a escala</div>
@@ -732,6 +733,10 @@ function openTerreno(c,v){
       <p class="meta" style="margin:0 0 6px">15 pilotes, vistos como en el croquis (arriba = fondo). Ej. 120 = 1,20 m.</p>
       <div class="pilg">${T.pil.map((x,i)=>`<label><small>${i+1}</small><input name="pil${i}" inputmode="numeric" value="${x}" aria-label="Pilote ${i+1} en cm"></label>`).join('')}</div>
       <div class="two" style="margin-top:6px"><label>Misma medida para todos<input id="pilall" inputmode="numeric" placeholder="cm"></label><button type="button" class="btn sm" id="pilset" style="align-self:end">Aplicar a los 15</button></div></div>
+    <div class="sech" style="margin:10px 0 2px"><h3 style="font-size:16px">La familia</h3></div>
+    <div class="two"><label>¿Cuántos para descargar?<input name="fDesc" type="number" min="0" inputmode="numeric" value="${T.fDesc||''}"></label><label>¿Cuántos para construir?<input name="fCons" type="number" min="0" inputmode="numeric" value="${T.fCons||''}"></label></div>
+    <div class="two">${sel_('banio','¿Tiene baño en su vivienda?',['No','Sí'])}${sel_('cocina','¿Tiene para cocinar?',['No','Sí'])}</div>
+    <label>¿Cuántos son para comer?<input name="comen" type="number" min="0" inputmode="numeric" value="${T.comen||''}"></label>
     <div class="two"><label>Relevó<input name="por" list="monl" value="${esc(T.por)}"><datalist id="monl">${mons.map(m=>`<option value="${esc(m)}">`).join('')}</datalist></label><label>Fecha<input name="fecha" type="date" value="${esc(T.fecha||today())}"></label></div>
     <label>Observaciones<textarea name="obs">${esc(T.obs)}</textarea></label>
     <label class="chk"><input type="checkbox" name="relevado"${T.relevado?' checked':''}> Relevamiento completo</label>
@@ -790,7 +795,7 @@ function openTerreno(c,v){
     if(n==='frente')T.frente=Math.min(x,200);if(n==='fondo')T.fondo=Math.min(x,200);if(n==='vw')T.viv.w=Math.min(x,30);if(n==='vh')T.viv.h=Math.min(x,30);draw()}};
   const close=()=>{if(d.open)d.close()};
   d.querySelector('#tx').onclick=close;
-  const readF=()=>{const el=f.elements;['desnivel','inunda','acceso','demoler','escombro','escalera','por','fecha','obs'].forEach(k=>T[k]=el[k].value.trim());T.distCalle=num1(el.distCalle.value);T.relevado=el.relevado.checked};
+  const readF=()=>{const el=f.elements;['desnivel','inunda','acceso','demoler','escombro','escalera','banio','cocina','por','fecha','obs'].forEach(k=>T[k]=el[k].value.trim());T.distCalle=num1(el.distCalle.value);['fDesc','fCons','comen'].forEach(k=>T[k]=Math.round(num1(el[k].value)));T.relevado=el.relevado.checked};
   d.querySelector('#tpdf').onclick=()=>{readF();terPdf(c,v,cleanTer(T))};
   f.onsubmit=e=>{e.preventDefault();readF();
     v.terreno=cleanTer(T);sync('upsert','viviendas',vRow(c,v));close();drawMap();render();toast('Relevamiento guardado')};
