@@ -167,7 +167,7 @@ dialog.big{width:min(1100px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
 #cro{width:100%;height:min(62vh,640px);display:block;touch-action:none;user-select:none;margin-top:6px}
 #cro .lot{fill:#eef6e9}#cro .lotb{fill:none;stroke:var(--ink);stroke-width:.15}
 #cro .g1{stroke:#d5e4cc;stroke-width:.03}#cro .g5{stroke:#a9c49b;stroke-width:.07}
-#cro .lbl{fill:var(--mute);font-family:"Montserrat",sans-serif;font-weight:700}
+#cro .clbl{fill:var(--mute);font-family:"Montserrat",sans-serif;font-weight:700}
 #cro .vivr{fill:rgba(0,146,221,.25);stroke:#0092dd;stroke-width:.15;cursor:move}#cro .vivt{fill:var(--ink);font-family:"Fredoka",sans-serif;font-weight:600;pointer-events:none}
 #cro [data-k=it]{cursor:move}#cro .selr{fill:none;stroke:var(--ama);stroke-width:.25}
 .isel{display:grid;gap:8px;margin-top:8px}
@@ -701,7 +701,7 @@ function openTerreno(c,v){
     let g='';for(let x=0;x<=W;x++)g+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" class="${x%5?'g1':'g5'}"/>`;for(let y=0;y<=H;y++)g+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" class="${y%5?'g1':'g5'}"/>`;
     svg.setAttribute('viewBox',`${-m} ${-m} ${W+2*m} ${H+2*m}`);
     svg.innerHTML=`<rect x="0" y="0" width="${W}" height="${H}" class="lot"/>${g}<rect x="0" y="0" width="${W}" height="${H}" class="lotb"/>
-    <text x="${W/2}" y="${H+m*.75}" font-size="${fs}" text-anchor="middle" class="lbl">Calle · frente ${W} m</text><text x="${W/2}" y="${-m*.35}" font-size="${fs}" text-anchor="middle" class="lbl">Fondo · ${H} m</text>
+    <text x="${W/2}" y="${H+m*.75}" font-size="${fs}" text-anchor="middle" class="clbl">Calle · frente ${W} m</text><text x="${W/2}" y="${-m*.35}" font-size="${fs}" text-anchor="middle" class="clbl">Fondo · ${H} m</text>
     <g data-k="viv"><rect x="${vv.x}" y="${vv.y}" width="${vv.w}" height="${vv.h}" class="vivr"/><text x="${vv.x+vv.w/2}" y="${vv.y+vv.h/2}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" class="vivt">Vivienda ${vv.w}×${vv.h}</text></g>
     ${T.items.map(it=>{const t=itemT(it.t),R=Math.max(.45,fs*.75);return `<g data-k="it" data-id="${esc(it.id)}">${it.id===selId?`<circle cx="${it.x}" cy="${it.y}" r="${R*1.6}" class="selr"/>`:''}<circle cx="${it.x}" cy="${it.y}" r="${R}" fill="${t.c}" stroke="#fff" stroke-width="${R*.2}"/><text x="${it.x}" y="${it.y}" font-size="${R*1.1}" text-anchor="middle" dominant-baseline="central" fill="#fff" font-weight="800">${t.s}</text></g>`}).join('')}`;hint()}
   function showSel(){const it=T.items.find(i=>i.id===selId),box=d.querySelector('#isel');
