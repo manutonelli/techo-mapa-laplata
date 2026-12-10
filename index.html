@@ -72,6 +72,9 @@ h2{font-size:24px;line-height:1.1;margin:4px 0 2px}
 #modebar span{flex:1 1 220px;font-size:15px}
 #modebar .btn{min-height:38px}
 .crosshair{cursor:crosshair!important}
+.leaflet-control-layers{font:600 14px "Nunito Sans",sans-serif;color:#0b2540}
+.leaflet-control-layers label{display:flex;align-items:center;gap:6px;font-weight:600;min-height:32px}
+.leaflet-control-layers input{width:auto;min-height:0;height:auto;padding:0;margin:0}
 .blabel{background:rgba(255,255,255,.88);border:0;box-shadow:none;font:700 12px "Nunito Sans",sans-serif;color:#0b2540;padding:2px 6px;border-radius:6px}
 .blabel::before{display:none}
 .leaflet-popup-content{font:14px/1.45 "Nunito Sans",sans-serif;margin:12px 14px}
@@ -199,9 +202,11 @@ let tab='barrios',sel=null,mode=null,editLayer=null;
 
 /* ---------- mapa ---------- */
 const map=L.map('map').setView([-34.9214,-57.9545],13);
-const calles=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap · © CARTO'}).addTo(map);
-const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'Imágenes © Esri'});
-L.control.layers({'Calles':calles,'Satélite':sat},null,{position:'topright',collapsed:false}).addTo(map);
+const calles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+const esri=(svc,o)=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/'+svc+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,...o});
+const sat=esri('World_Imagery',{attribution:'Imágenes © Esri'});
+const satCalles=L.layerGroup([esri('World_Imagery',{attribution:'Imágenes © Esri'}),esri('Reference/World_Transportation'),esri('Reference/World_Boundaries_and_Places')]);
+L.control.layers({'Calles':calles,'Satélite':sat,'Satélite con calles':satCalles},null,{position:'topright',collapsed:false}).addTo(map);
 const gB=L.layerGroup().addTo(map),gV=L.layerGroup().addTo(map);
 let bLayers={};
 map.pm.setLang('es');
