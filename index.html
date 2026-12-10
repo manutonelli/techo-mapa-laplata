@@ -171,6 +171,9 @@ dialog.big{width:min(1100px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
 #cro .vivr{fill:rgba(0,146,221,.25);stroke:#0092dd;stroke-width:.15;cursor:move}#cro .vivt{fill:var(--ink);font-family:"Fredoka",sans-serif;font-weight:600;pointer-events:none}
 #cro [data-k=it]{cursor:move}#cro .selr{fill:none;stroke:var(--ama);stroke-width:.25}
 .isel{display:grid;gap:8px;margin-top:8px}
+.shp{margin-top:6px;align-items:center}.swc{display:inline-flex;gap:6px;align-items:center;margin-left:4px}.sw{width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}.sw.on{box-shadow:0 0 0 3px var(--ink)}
+#cro [data-k=sh]{cursor:move}#cro .pil{fill:var(--ink);pointer-events:none}#cro .pil0{fill:#fff;stroke:var(--ink);stroke-width:.04;pointer-events:none}
+.pilg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.pilg label{position:relative;margin:0}.pilg small{position:absolute;left:6px;top:3px;font-size:10px;color:var(--mute)}.pilg input{padding:14px 4px 4px;min-height:42px;text-align:center;font-size:15px}#cro .hit{pointer-events:stroke}#cro .shl{font-family:"Fredoka",sans-serif;font-weight:600;pointer-events:none}
 @media(max-width:800px){.terg{grid-template-columns:minmax(0,1fr)}.terc{order:-1}}
 @media(prefers-reduced-motion:reduce){#toast,aside,.app{transition:none!important}}
 @container panel (min-width:640px){.stats{grid-template-columns:repeat(6,minmax(0,1fr))}.list{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
@@ -255,6 +258,7 @@ const poiT=n=>POIT.find(t=>t.n===n)||POIT[POIT.length-1];
 const ROLES=['Jefe/a de trabajo','Jefe/a de escuela','Monitor/a','Logística','Intendencia','Referente de modalidad','Otro'];
 const TRABAS=['Calle cortada','Calle inundada','Calle complicada / barro','Otra'];
 const TER_ITEMS=[{t:'pozo',n:'Pozo',c:'#5b3a29',s:'P'},{t:'agua',n:'Caño de agua',c:'#1e88e5',s:'A'},{t:'ciego',n:'Pozo ciego / cámara',c:'#8d6e63',s:'C'},{t:'arbol',n:'Árbol',c:'#2e7d32',s:'Á'},{t:'poste',n:'Poste / cable',c:'#c79100',s:'E'},{t:'constr',n:'Construcción existente',c:'#607d8b',s:'X'},{t:'escombro',n:'Escombros / basura',c:'#ef6c00',s:'B'},{t:'zanja',n:'Zanja / desnivel',c:'#6a1b9a',s:'Z'},{t:'otro',n:'Otro',c:'#c62828',s:'?'}];
+const SH_COL=['#e94362','#1d1d1b','#fdc533','#2fac66','#954b97'];
 const itemT=t=>TER_ITEMS.find(i=>i.t===t)||TER_ITEMS[TER_ITEMS.length-1];
 const obj=raw=>{if(raw&&typeof raw==='object'&&!Array.isArray(raw))return raw;try{const j=JSON.parse(raw||'{}');return j&&typeof j==='object'&&!Array.isArray(j)?j:{}}catch(e){return {}}};
 const okLL=p=>Array.isArray(p)&&p.length>=2&&p[0]!==null&&p[0]!==''&&isFinite(p[0])&&isFinite(p[1]);
@@ -268,7 +272,10 @@ function cleanTer(raw){const o=obj(raw);const vv=o.viv&&typeof o.viv==='object'?
   return {relevado:!!o.relevado,fecha:String(o.fecha||''),por:String(o.por||''),frente:num1(o.frente),fondo:num1(o.fondo),
     desnivel:pick(o.desnivel,['No','Leve','Fuerte']),inunda:pick(o.inunda,['No','A veces','Sí']),acceso:pick(o.acceso,['Fácil','Difícil']),distCalle:num1(o.distCalle),demoler:pick(o.demoler,['No','Sí']),obs:String(o.obs||''),
     viv:vv?{x:num1(vv.x),y:num1(vv.y),w:num1(vv.w)||6,h:num1(vv.h)||3}:null,
-    items:(Array.isArray(o.items)?o.items:[]).filter(i=>i&&i.id).map(i=>({id:String(i.id),t:itemT(i.t).t,x:num1(i.x),y:num1(i.y),nota:String(i.nota||'')}))}}
+    items:(Array.isArray(o.items)?o.items:[]).filter(i=>i&&i.id).map(i=>({id:String(i.id),t:itemT(i.t).t,x:num1(i.x),y:num1(i.y),nota:String(i.nota||'')})),
+    pil:Array.from({length:15},(_,i)=>{const x=Array.isArray(o.pil)?num1(o.pil[i]):0;return x?Math.round(x):''}),
+    shapes:(Array.isArray(o.shapes)?o.shapes:[]).filter(q=>q&&q.id&&(q.k==='rect'||q.k==='free')).map(q=>({id:String(q.id),k:q.k,c:SH_COL.includes(q.c)?q.c:SH_COL[0],label:String(q.label||''),
+      ...(q.k==='rect'?{x:num1(q.x),y:num1(q.y),w:num1(q.w),h:num1(q.h)}:{pts:(Array.isArray(q.pts)?q.pts:[]).filter(okLL).map(a=>[num1(a[0]),num1(a[1])])})})).filter(q=>q.k==='rect'?q.w>0&&q.h>0:q.pts.length>1)}}
 const compl=v=>{const T=v.terreno,o=[];if(T.inunda==='Sí'||T.inunda==='A veces')o.push('Se inunda'+(T.inunda==='A veces'?' a veces':''));if(T.desnivel==='Fuerte')o.push('Desnivel fuerte');if(T.acceso==='Difícil')o.push('Acceso difícil');if(T.demoler==='Sí')o.push('Hay que demoler');
   const cnt={};T.items.forEach(i=>{cnt[i.t]=(cnt[i.t]||0)+1});Object.keys(cnt).forEach(t=>o.push(itemT(t).n+(cnt[t]>1?' ×'+cnt[t]:'')));return o};
 const ROLES_PL={'Jefe/a de trabajo':'Jefatura de trabajo','Jefe/a de escuela':'Jefas/es de escuela','Monitor/a':'Monitoras/es','Logística':'Logística','Intendencia':'Intendencia','Referente de modalidad':'Referentes de modalidad','Otro':'Otros roles'};
@@ -670,14 +677,50 @@ function terHtml(c){
 }
 
 /* ---------- croquis del terreno ---------- */
+/* 15 pilotes: 5 a lo largo × 3 a lo ancho, numerados de arriba a abajo y de izquierda a derecha */
+function pilPos(vv){const o=[],ins=.15,hor=vv.w>=vv.h,nc=hor?5:3,nr=hor?3:5;
+  for(let r=0;r<nr;r++)for(let c=0;c<nc;c++)o.push([vv.x+ins+(vv.w-2*ins)*c/(nc-1),vv.y+ins+(vv.h-2*ins)*r/(nr-1)]);return o}
+function croSvg(T,selId){const W=T.frente,H=T.fondo,m=1.6,vv=T.viv,fs=Math.max(.5,Math.min(W,H)/18),sw=Math.max(.12,fs*.25);
+  let g='';for(let x=0;x<=W;x++)g+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" class="${x%5?'g1':'g5'}"/>`;for(let y=0;y<=H;y++)g+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" class="${y%5?'g1':'g5'}"/>`;
+  const lab=(x,y,t,c,an='middle')=>t?`<text x="${x}" y="${y}" font-size="${fs}" text-anchor="${an}" dominant-baseline="middle" class="shl" fill="${c}" stroke="#fff" stroke-width="${fs*.25}" paint-order="stroke">${esc(t)}</text>`:'';
+  const shp=(T.shapes||[]).map(q=>{const on=q.id===selId;
+    if(q.k==='rect')return `<g data-k="sh" data-id="${esc(q.id)}"><rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" fill="${q.c}" fill-opacity=".14" stroke="${q.c}" stroke-width="${sw}"${on?` stroke-dasharray="${sw*3} ${sw*2}"`:''}/>${lab(q.x+q.w/2,q.y+q.h/2,q.label,q.c)}</g>`;
+    const d='M'+q.pts.map(a=>a[0]+' '+a[1]).join('L');
+    return `<g data-k="sh" data-id="${esc(q.id)}"><path d="${d}" fill="none" stroke="transparent" stroke-width="${sw*6}" stroke-linecap="round" stroke-linejoin="round" class="hit"/><path d="${d}" fill="none" stroke="${q.c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"${on?` stroke-dasharray="${sw*3} ${sw*2}"`:''}/>${lab(q.pts[0][0],q.pts[0][1]-fs*.9,q.label,q.c,q.pts[0][0]<W/2?'start':'end')}</g>`}).join('');
+  return `<rect x="0" y="0" width="${W}" height="${H}" class="lot"/>${g}<rect x="0" y="0" width="${W}" height="${H}" class="lotb"/>
+  <text x="${W/2}" y="${H+m*.75}" font-size="${fs}" text-anchor="middle" class="clbl">Calle · frente ${W} m</text><text x="${W/2}" y="${-m*.35}" font-size="${fs}" text-anchor="middle" class="clbl">Fondo · ${H} m</text>
+  ${shp}<g data-k="viv"><rect x="${vv.x}" y="${vv.y}" width="${vv.w}" height="${vv.h}" class="vivr"/><text x="${vv.x+vv.w/2}" y="${vv.y+vv.h/2}" font-size="${fs*.85}" text-anchor="middle" dominant-baseline="middle" class="vivt">TECHO ${vv.w}×${vv.h}</text></g>
+  ${pilPos(vv).map((a,i)=>`<circle cx="${a[0]}" cy="${a[1]}" r="${Math.max(.09,fs*.16)}" class="${T.pil&&T.pil[i]?'pil':'pil0'}"/>`).join('')}
+  ${T.items.map(it=>{const t=itemT(it.t),R=Math.max(.45,fs*.75);return `<g data-k="it" data-id="${esc(it.id)}">${it.id===selId?`<circle cx="${it.x}" cy="${it.y}" r="${R*1.6}" class="selr"/>`:''}<circle cx="${it.x}" cy="${it.y}" r="${R}" fill="${t.c}" stroke="#fff" stroke-width="${R*.2}"/><text x="${it.x}" y="${it.y}" font-size="${R*1.1}" text-anchor="middle" dominant-baseline="central" fill="#fff" font-weight="800">${t.s}</text></g>`}).join('')}`}
+const CRO_CSS='.lot{fill:#eef6e9}.lotb{fill:none;stroke:#1d1d1b;stroke-width:.15}.g1{stroke:#d5e4cc;stroke-width:.03}.g5{stroke:#a9c49b;stroke-width:.07}.clbl{fill:#5c6670;font-family:Montserrat,sans-serif;font-weight:700}.vivr{fill:rgba(0,146,221,.25);stroke:#0092dd;stroke-width:.15}.vivt{fill:#1d1d1b;font-family:Fredoka,sans-serif;font-weight:600}.shl{font-family:Fredoka,sans-serif;font-weight:600}.selr{fill:none;stroke:#fdc533;stroke-width:.25}.pil{fill:#1d1d1b}.pil0{fill:#fff;stroke:#1d1d1b;stroke-width:.04}';
+function terPdf(c,v,T){const b=barrioOf(c)||{},vv=T.viv,r1=x=>Math.round(x*10)/10;
+  const row=(k,x)=>x||x===0?`<tr><th>${k}</th><td>${esc(x)}</td></tr>`:'';
+  const items=T.items.map(it=>`<li><span class="s" style="background:${itemT(it.t).c}">${itemT(it.t).s}</span>${esc(itemT(it.t).n)}${it.nota?' · '+esc(it.nota):''}</li>`).join('');
+  const shs=T.shapes.filter(q=>q.label).map(q=>`<li><span class="s" style="background:${q.c}"></span>${esc(q.label)}</li>`).join('');
+  const html=`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Terreno ${esc(v.jefe)}</title><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+<style>@page{size:A4;margin:14mm}body{font:13px Montserrat,sans-serif;color:#1d1d1b;margin:0}h1{font:600 24px Fredoka,sans-serif;color:#0092dd;margin:0}.sub{color:#5c6670;margin:2px 0 12px}.g{display:grid;grid-template-columns:62% 1fr;gap:14px;align-items:start}svg{width:100%;height:auto;max-height:225mm}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px 0;border-bottom:1px solid #ddd;vertical-align:top}th{color:#5c6670;font-weight:700;width:46%}h2{font:600 15px Fredoka,sans-serif;margin:14px 0 6px}ul{list-style:none;padding:0;margin:0}li{display:flex;gap:6px;align-items:center;margin:4px 0}.s{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;color:#fff;font:700 10px Fredoka,sans-serif;flex:none}
+.pt td{border:1px solid #ddd;text-align:center;padding:4px 2px}.pt small{color:#8a99a8;font-size:9px}.meta2{color:#5c6670;font-size:11px;margin-top:3px}.foot{margin-top:10px;color:#5c6670;font-size:11px}${CRO_CSS}</style></head><body>
+<h1>Relevamiento de terreno · ${esc(v.jefe)}</h1><div class="sub">${esc(b.nombre||'')} · ${esc(c.nombre||ccName(c))} · ${esc(longDate(c.fecha))}</div>
+<div class="g"><svg viewBox="-1.6 -1.6 ${T.frente+3.2} ${T.fondo+3.2}" xmlns="http://www.w3.org/2000/svg">${croSvg(T,null)}</svg><div><table>
+${row('Frente × fondo',T.frente+' × '+T.fondo+' m')}${row('Vivienda TECHO',vv.w+' × '+vv.h+' m')}${row('Ubicación',r1(Math.max(0,T.fondo-vv.y-vv.h))+' m del frente, '+r1(Math.max(0,vv.x))+' m del lateral izquierdo')}
+${row('Desnivel',T.desnivel)}${row('¿Se inunda?',T.inunda)}${row('Acceso para descargar',T.acceso)}${row('Distancia a la calle',T.distCalle?T.distCalle+' m':'')}${row('¿Demoler o desarmar?',T.demoler)}${row('Relevó',T.por)}${row('Fecha',T.fecha?fmtDate(T.fecha):'')}${row('Estado',T.relevado?'Relevamiento completo':'Incompleto')}</table>
+${T.pil.some(Boolean)?'<h2>Pilotes (cm)</h2><table class="pt">'+(n=>Array.from({length:15/n},(_,r)=>r)).call(0,vv.w>=vv.h?5:3).map((r,_,a)=>'<tr>'+Array.from({length:15/a.length},(_,c)=>c).map(c=>{const i=r*(15/a.length)+c;return '<td><small>'+(i+1)+'</small> '+(T.pil[i]||'—')+'</td>'}).join('')+'</tr>').join('')+'</table><div class="meta2">'+T.pil.filter(Boolean).length+'/15 · total '+(T.pil.filter(Boolean).reduce((a,b)=>a+b,0)/100).toLocaleString('es-AR')+' m</div>':''}
+${shs?'<h2>Referencias dibujadas</h2><ul>'+shs+'</ul>':''}${items?'<h2>Elementos del terreno</h2><ul>'+items+'</ul>':''}${T.obs?'<h2>Observaciones</h2><div>'+esc(T.obs).replace(/\n/g,'<br>')+'</div>':''}</div></div>
+<div class="foot">TECHO La Plata · cuadrícula de 1 m (líneas fuertes cada 5 m)</div>
+<script>window.onload=()=>setTimeout(()=>print(),400)<\/script></body></html>`;
+  const w=window.open('','_blank');
+  if(w){w.document.open();w.document.write(html);w.document.close();return}
+  const fr=document.createElement('iframe');fr.style.cssText='position:fixed;width:0;height:0;border:0';document.body.appendChild(fr);
+  fr.contentDocument.open();fr.contentDocument.write(html.replace(/<script>[\s\S]*?<\/script>/,''));fr.contentDocument.close();setTimeout(()=>{fr.contentWindow.print();setTimeout(()=>fr.remove(),2000)},600)}
 function openTerreno(c,v){
   const T=JSON.parse(JSON.stringify(v.terreno));if(!T.frente)T.frente=10;if(!T.fondo)T.fondo=20;
   if(!T.viv)T.viv={x:Math.max(0,Math.round((T.frente-6)/2*10)/10),y:Math.max(0,Math.round((T.fondo/2-1.5)*10)/10),w:6,h:3};
-  let tool=null,selId=null,drag=null;
+  let tool=null,selId=null,drag=null,dtool=null,dcol=SH_COL[0];if(!T.shapes)T.shapes=[];if(!Array.isArray(T.pil)||T.pil.length!==15)T.pil=Array(15).fill('');
   const d=$('#ter');
   const mons=c.equipo.filter(q=>q.rol==='Monitor/a').map(q=>q.nombre);
   const sel_=(k,l,opts)=>`<label>${l}<select name="${k}"><option value="">—</option>${opts.map(o=>`<option${T[k]===o?' selected':''}>${o}</option>`).join('')}</select></label>`;
-  d.innerHTML=`<form class="terw"><div class="terh"><h3>Terreno de ${esc(v.jefe)}</h3><button type="button" class="btn sm" id="tx">Cancelar</button><button class="btn sm pri">Guardar</button></div>
+  d.innerHTML=`<form class="terw"><div class="terh"><h3>Terreno de ${esc(v.jefe)}</h3><button type="button" class="btn sm" id="tpdf">Exportar PDF</button><button type="button" class="btn sm" id="tx">Cancelar</button><button class="btn sm pri">Guardar</button></div>
    <div class="terg"><div class="terf">
     <div class="two"><label>Frente (m)<input name="frente" inputmode="decimal" value="${T.frente}"></label><label>Fondo (m)<input name="fondo" inputmode="decimal" value="${T.fondo}"></label></div>
     <div class="two">${sel_('desnivel','Desnivel',['No','Leve','Fuerte'])}${sel_('inunda','¿Se inunda?',['No','A veces','Sí'])}</div>
@@ -685,51 +728,73 @@ function openTerreno(c,v){
     ${sel_('demoler','¿Hay que demoler o desarmar algo?',['No','Sí'])}
     <div class="two"><label>Vivienda: ancho (m)<input name="vw" inputmode="decimal" value="${T.viv.w}"></label><label>Largo (m)<input name="vh" inputmode="decimal" value="${T.viv.h}"></label></div>
     <button type="button" class="btn sm" id="rot">Girar vivienda</button>
+    <div class="pilw"><div class="sech" style="margin:6px 0 4px"><h3 style="font-size:16px">Pilotes (largo en cm)</h3><span class="meta" id="piltot"></span></div>
+      <p class="meta" style="margin:0 0 6px">15 pilotes, vistos como en el croquis (arriba = fondo). Ej. 120 = 1,20 m.</p>
+      <div class="pilg">${T.pil.map((x,i)=>`<label><small>${i+1}</small><input name="pil${i}" inputmode="numeric" value="${x}" aria-label="Pilote ${i+1} en cm"></label>`).join('')}</div>
+      <div class="two" style="margin-top:6px"><label>Misma medida para todos<input id="pilall" inputmode="numeric" placeholder="cm"></label><button type="button" class="btn sm" id="pilset" style="align-self:end">Aplicar a los 15</button></div></div>
     <div class="two"><label>Relevó<input name="por" list="monl" value="${esc(T.por)}"><datalist id="monl">${mons.map(m=>`<option value="${esc(m)}">`).join('')}</datalist></label><label>Fecha<input name="fecha" type="date" value="${esc(T.fecha||today())}"></label></div>
     <label>Observaciones<textarea name="obs">${esc(T.obs)}</textarea></label>
     <label class="chk"><input type="checkbox" name="relevado"${T.relevado?' checked':''}> Relevamiento completo</label>
    </div><div class="terc">
     <div class="pal">${TER_ITEMS.map(i=>`<button type="button" class="pi" data-t="${i.t}"><span class="sym" style="background:${i.c}">${i.s}</span>${i.n}</button>`).join('')}</div>
+    <div class="pal shp"><button type="button" class="pi" data-d="rect"><span class="sym" style="background:var(--roj)">▭</span>Rectángulo</button><button type="button" class="pi" data-d="free"><span class="sym" style="background:var(--roj)">✎</span>Dibujar a mano</button>
+      <span class="swc">${SH_COL.map((x,i)=>`<button type="button" class="sw${i?'':' on'}" data-c="${x}" style="background:${x}" aria-label="Color ${i+1}"></button>`).join('')}</span></div>
     <p class="meta" id="thint"></p>
     <svg id="cro" role="img" aria-label="Croquis del terreno"></svg>
     <div id="isel"></div>
    </div></div></form>`;
   const f=d.querySelector('form'),svg=d.querySelector('#cro');
   const r1=x=>Math.round(x*10)/10,cl=(x,a,b)=>Math.min(Math.max(x,a),Math.max(a,b));
-  const hint=()=>{const vv=T.viv;d.querySelector('#thint').textContent=tool?`Tocá el croquis donde está: ${itemT(tool).n}.`:`Vivienda a ${r1(Math.max(0,T.fondo-vv.y-vv.h))} m del frente y ${r1(Math.max(0,vv.x))} m del lateral izquierdo. Elegí un elemento y tocá el croquis para ubicarlo; arrastrá para mover.`};
-  function draw(){const W=T.frente,H=T.fondo,m=1.6,vv=T.viv,fs=Math.max(.5,Math.min(W,H)/18);
-    let g='';for(let x=0;x<=W;x++)g+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" class="${x%5?'g1':'g5'}"/>`;for(let y=0;y<=H;y++)g+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" class="${y%5?'g1':'g5'}"/>`;
-    svg.setAttribute('viewBox',`${-m} ${-m} ${W+2*m} ${H+2*m}`);
-    svg.innerHTML=`<rect x="0" y="0" width="${W}" height="${H}" class="lot"/>${g}<rect x="0" y="0" width="${W}" height="${H}" class="lotb"/>
-    <text x="${W/2}" y="${H+m*.75}" font-size="${fs}" text-anchor="middle" class="clbl">Calle · frente ${W} m</text><text x="${W/2}" y="${-m*.35}" font-size="${fs}" text-anchor="middle" class="clbl">Fondo · ${H} m</text>
-    <g data-k="viv"><rect x="${vv.x}" y="${vv.y}" width="${vv.w}" height="${vv.h}" class="vivr"/><text x="${vv.x+vv.w/2}" y="${vv.y+vv.h/2}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" class="vivt">Vivienda ${vv.w}×${vv.h}</text></g>
-    ${T.items.map(it=>{const t=itemT(it.t),R=Math.max(.45,fs*.75);return `<g data-k="it" data-id="${esc(it.id)}">${it.id===selId?`<circle cx="${it.x}" cy="${it.y}" r="${R*1.6}" class="selr"/>`:''}<circle cx="${it.x}" cy="${it.y}" r="${R}" fill="${t.c}" stroke="#fff" stroke-width="${R*.2}"/><text x="${it.x}" y="${it.y}" font-size="${R*1.1}" text-anchor="middle" dominant-baseline="central" fill="#fff" font-weight="800">${t.s}</text></g>`}).join('')}`;hint()}
-  function showSel(){const it=T.items.find(i=>i.id===selId),box=d.querySelector('#isel');
+  const hint=()=>{const vv=T.viv;d.querySelector('#thint').textContent=dtool?(dtool==='rect'?'Arrastrá sobre el croquis para dibujar el rectángulo.':'Dibujá con el dedo o el mouse sobre el croquis.'):tool?`Tocá el croquis donde está: ${itemT(tool).n}.`:`Vivienda a ${r1(Math.max(0,T.fondo-vv.y-vv.h))} m del frente y ${r1(Math.max(0,vv.x))} m del lateral izquierdo. Elegí un elemento y tocá el croquis para ubicarlo; arrastrá para mover.`};
+  function draw(){svg.setAttribute('viewBox',`-1.6 -1.6 ${T.frente+3.2} ${T.fondo+3.2}`);svg.innerHTML=croSvg(T,selId);d.querySelector('.pilg').style.gridTemplateColumns=`repeat(${T.viv.w>=T.viv.h?5:3},minmax(0,1fr))`;hint()}
+  function showSel(){const it=T.items.find(i=>i.id===selId),box=d.querySelector('#isel'),q=T.shapes.find(x=>x.id===selId);
+    if(q){box.innerHTML=`<div class="card isel"><b>${q.k==='rect'?'Rectángulo':'Dibujo a mano'}</b><label>Texto<input id="slab" value="${esc(q.label)}" placeholder="Ej. Vivienda actual, letrina, gallinero"></label>
+      <div class="swc">${SH_COL.map(x=>`<button type="button" class="sw${x===q.c?' on':''}" data-c="${x}" style="background:${x}" aria-label="Color"></button>`).join('')}</div><button type="button" class="btn sm danger" id="sdel">Borrar dibujo</button></div>`;
+      box.querySelector('#slab').oninput=e=>{q.label=e.target.value;draw()};
+      box.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{q.c=b.dataset.c;draw();showSel()});
+      box.querySelector('#sdel').onclick=()=>{T.shapes=T.shapes.filter(x=>x!==q);selId=null;draw();showSel()};return}
     if(!it){box.innerHTML='';return}
     box.innerHTML=`<div class="card isel"><b>${itemT(it.t).n}</b><label>Nota<input id="inota" value="${esc(it.nota)}" placeholder="Ej. 1,5 m de profundidad"></label><button type="button" class="btn sm danger" id="idel">Borrar elemento</button></div>`;
     box.querySelector('#inota').oninput=e=>{it.nota=e.target.value};box.querySelector('#idel').onclick=()=>{T.items=T.items.filter(i=>i!==it);selId=null;draw();showSel()}}
   const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return {x:q.x,y:q.y}};
+  const offTools=()=>{tool=null;dtool=null;d.querySelectorAll('.pi').forEach(b=>b.classList.remove('on'))};
   svg.onpointerdown=e=>{const p=pt(e),g=e.target.closest('[data-k]');
+    if(dtool){const x=r1(cl(p.x,0,T.frente)),y=r1(cl(p.y,0,T.fondo));
+      const q=dtool==='rect'?{id:uid(),k:'rect',c:dcol,label:'',x,y,w:0,h:0}:{id:uid(),k:'free',c:dcol,label:'',pts:[[x,y]]};
+      T.shapes.push(q);selId=q.id;drag={k:'new',q,x0:x,y0:y};svg.setPointerCapture(e.pointerId);e.preventDefault();draw();return}
     if(tool){const it={id:uid(),t:tool,x:r1(cl(p.x,0,T.frente)),y:r1(cl(p.y,0,T.fondo)),nota:''};T.items.push(it);selId=it.id;tool=null;
       d.querySelectorAll('.pi').forEach(b=>b.classList.remove('on'));draw();showSel();return}
     if(!g){selId=null;draw();showSel();return}
     if(g.dataset.k==='viv')drag={k:'viv',dx:p.x-T.viv.x,dy:p.y-T.viv.y};
+    else if(g.dataset.k==='sh'){const q=T.shapes.find(x=>x.id===g.dataset.id);if(!q)return;selId=q.id;drag={k:'sh',q,p0:p,orig:JSON.parse(JSON.stringify(q))};showSel()}
     else{const it=T.items.find(i=>i.id===g.dataset.id);if(!it)return;selId=it.id;drag={k:'it',it,dx:p.x-it.x,dy:p.y-it.y};showSel()}
     svg.setPointerCapture(e.pointerId);e.preventDefault();draw()};
   svg.onpointermove=e=>{if(!drag)return;const p=pt(e);
+    if(drag.k==='new'){const q=drag.q,x=r1(cl(p.x,0,T.frente)),y=r1(cl(p.y,0,T.fondo));
+      if(q.k==='rect'){q.x=Math.min(x,drag.x0);q.y=Math.min(y,drag.y0);q.w=r1(Math.abs(x-drag.x0));q.h=r1(Math.abs(y-drag.y0))}
+      else{const l=q.pts[q.pts.length-1];if(Math.hypot(l[0]-x,l[1]-y)>=.15)q.pts.push([x,y])}draw();return}
+    if(drag.k==='sh'){const q=drag.q,o=drag.orig,dx=p.x-drag.p0.x,dy=p.y-drag.p0.y;
+      if(q.k==='rect'){q.x=r1(cl(o.x+dx,0,T.frente-q.w));q.y=r1(cl(o.y+dy,0,T.fondo-q.h))}
+      else q.pts=o.pts.map(a=>[r1(cl(a[0]+dx,0,T.frente)),r1(cl(a[1]+dy,0,T.fondo))]);draw();return}
     if(drag.k==='viv'){T.viv.x=r1(cl(p.x-drag.dx,0,T.frente-T.viv.w));T.viv.y=r1(cl(p.y-drag.dy,0,T.fondo-T.viv.h))}
     else{drag.it.x=r1(cl(p.x-drag.dx,0,T.frente));drag.it.y=r1(cl(p.y-drag.dy,0,T.fondo))}draw()};
-  svg.onpointerup=svg.onpointercancel=()=>{drag=null};
-  d.querySelectorAll('.pi').forEach(b=>b.onclick=()=>{tool=tool===b.dataset.t?null:b.dataset.t;d.querySelectorAll('.pi').forEach(x=>x.classList.toggle('on',x.dataset.t===tool));hint()});
+  svg.onpointerup=svg.onpointercancel=()=>{if(drag&&drag.k==='new'){const q=drag.q;
+      if(q.k==='rect'?q.w<.3||q.h<.3:q.pts.length<2)T.shapes=T.shapes.filter(x=>x!==q),selId=null;offTools();draw();showSel()}drag=null};
+  d.querySelectorAll('.pi[data-d]').forEach(b=>b.onclick=()=>{const t=dtool===b.dataset.d?null:b.dataset.d;offTools();dtool=t;b.classList.toggle('on',!!t);hint()});
+  d.querySelectorAll('.shp .sw').forEach(b=>b.onclick=()=>{dcol=b.dataset.c;d.querySelectorAll('.shp .sw').forEach(x=>x.classList.toggle('on',x===b))});
+  d.querySelectorAll('.pi[data-t]').forEach(b=>b.onclick=()=>{const t=tool===b.dataset.t?null:b.dataset.t;offTools();tool=t;d.querySelectorAll('.pi').forEach(x=>x.classList.toggle('on',x.dataset.t===tool));hint()});
   d.querySelector('#rot').onclick=()=>{const vv=T.viv;[vv.w,vv.h]=[vv.h,vv.w];f.elements.vw.value=vv.w;f.elements.vh.value=vv.h;vv.x=r1(cl(vv.x,0,T.frente-vv.w));vv.y=r1(cl(vv.y,0,T.fondo-vv.h));draw()};
-  f.oninput=e=>{const n=e.target.name;if(['frente','fondo','vw','vh'].includes(n)){const x=num1(e.target.value);if(!x)return;
+  const pilTot=()=>{const n=T.pil.filter(Boolean),el=d.querySelector('#piltot');el.textContent=n.length?`${n.length}/15 cargados · total ${(n.reduce((a,b)=>a+b,0)/100).toLocaleString('es-AR')} m`:''};
+  d.querySelector('#pilset').onclick=()=>{const x=Math.round(num1(d.querySelector('#pilall').value));if(!x)return;T.pil=T.pil.map(()=>x);T.pil.forEach((x,i)=>f.elements['pil'+i].value=x);pilTot();draw()};
+  f.oninput=e=>{const n=e.target.name;if(/^pil\d+$/.test(n||'')){T.pil[+n.slice(3)]=Math.round(num1(e.target.value))||'';pilTot();draw();return}if(['frente','fondo','vw','vh'].includes(n)){const x=num1(e.target.value);if(!x)return;
     if(n==='frente')T.frente=Math.min(x,200);if(n==='fondo')T.fondo=Math.min(x,200);if(n==='vw')T.viv.w=Math.min(x,30);if(n==='vh')T.viv.h=Math.min(x,30);draw()}};
   const close=()=>{if(d.open)d.close()};
   d.querySelector('#tx').onclick=close;
-  f.onsubmit=e=>{e.preventDefault();const el=f.elements;
-    ['desnivel','inunda','acceso','demoler','por','fecha','obs'].forEach(k=>T[k]=el[k].value.trim());T.distCalle=num1(el.distCalle.value);T.relevado=el.relevado.checked;
+  const readF=()=>{const el=f.elements;['desnivel','inunda','acceso','demoler','por','fecha','obs'].forEach(k=>T[k]=el[k].value.trim());T.distCalle=num1(el.distCalle.value);T.relevado=el.relevado.checked};
+  d.querySelector('#tpdf').onclick=()=>{readF();terPdf(c,v,cleanTer(T))};
+  f.onsubmit=e=>{e.preventDefault();readF();
     v.terreno=cleanTer(T);sync('upsert','viviendas',vRow(c,v));close();drawMap();render();toast('Relevamiento guardado')};
-  d.showModal();draw();
+  d.showModal();draw();pilTot();
 }
 
 /* ---------- archivos ---------- */
