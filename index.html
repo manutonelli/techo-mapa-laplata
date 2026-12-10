@@ -30,7 +30,7 @@ header h1 small{display:block;font-weight:600;font-size:13px;opacity:.85}
 .menu div button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:10px 12px;border-radius:8px;cursor:pointer}
 .menu div button:hover{background:var(--panel)}
 .menu div small{display:block;color:var(--mute);font-size:13px}
-.app{flex:1;display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);min-height:0}
+.app{flex:1;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);min-height:0}
 aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .tabs{display:flex;gap:4px;padding:10px 12px 0}
 .tabs button{flex:1;border:0;background:none;font:inherit;font-weight:700;color:var(--mute);padding:10px;border-bottom:3px solid transparent;cursor:pointer;min-height:44px}
@@ -73,6 +73,39 @@ h4{margin:12px 0 4px;font-size:14px;color:var(--mute)}
 .ppl{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .ppl li{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 10px}
 .ppl .acts{margin:0}
+.dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.subtabs{display:flex;gap:4px;overflow-x:auto;margin:14px -14px 4px;padding:0 10px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.subtabs button{flex:none;border:0;background:none;font:inherit;font-weight:700;font-size:15px;color:var(--mute);padding:10px 8px;border-bottom:3px solid transparent;cursor:pointer;min-height:44px}
+.subtabs button[aria-selected=true]{color:var(--ink);border-color:var(--pri)}
+.stats small{font-size:12px}
+.mrow{display:grid;grid-template-columns:92px minmax(0,1fr) 32px;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.mrow b{text-align:right}
+.mbar{height:12px;border-radius:6px;background:color-mix(in srgb,var(--pri) 12%,transparent);overflow:hidden}.mbar i{display:block;height:100%;background:var(--pri);border-radius:6px}
+.mnames{font-size:13px;color:var(--mute);margin:-2px 0 8px 100px}
+.tb{width:100%;border-collapse:collapse;font-size:14px}.tb th,.tb td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.tb th{font-size:12px;color:var(--mute)}.tb .n{text-align:right;white-space:nowrap}
+.roles,.alerts{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px}.roles b{display:block;font-size:13px;color:var(--mute)}
+.alerts li::marker{color:var(--warn)}
+.stops{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px}.stops li{display:flex;align-items:center;gap:8px}.stops li>span:nth-child(2){flex:1}.stops .acts{margin:0}
+.num.ok{box-shadow:0 0 0 3px #2a9d5c,0 1px 4px rgba(0,0,0,.4)}
+.acopio{display:block;background:#0b2540;color:#fff;font:800 12px "Nunito Sans",sans-serif;padding:4px 8px;border-radius:6px;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+dialog.big{width:min(1100px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
+.terw{padding:16px;display:grid;gap:12px}
+.terh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.terh h3{flex:1;margin:0}
+.terg{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px}
+.terf{display:grid;gap:10px;align-content:start}
+.chk{display:flex;align-items:center;gap:8px;font-size:16px}.chk input{width:22px;min-height:22px;height:22px}
+.pal{display:flex;flex-wrap:wrap;gap:6px}
+.pi{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:4px 10px 4px 4px;font:inherit;font-size:13px;cursor:pointer;min-height:36px}
+.pi.on{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri)}
+.sym{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px}
+#cro{width:100%;height:min(62vh,640px);display:block;touch-action:none;user-select:none;margin-top:6px}
+#cro .lot{fill:light-dark(#eef6e9,#1d2b1d)}#cro .lotb{fill:none;stroke:var(--ink);stroke-width:.15}
+#cro .g1{stroke:light-dark(#d5e4cc,#2b3d2b);stroke-width:.03}#cro .g5{stroke:light-dark(#a9c49b,#3f5a3f);stroke-width:.07}
+#cro .lbl{fill:var(--mute);font-family:"Nunito Sans",sans-serif;font-weight:700}
+#cro .vivr{fill:rgba(0,146,221,.25);stroke:#0092dd;stroke-width:.15;cursor:move}#cro .vivt{fill:var(--ink);font-family:"Nunito Sans",sans-serif;font-weight:800;pointer-events:none}
+#cro [data-k=it]{cursor:move}#cro .selr{fill:none;stroke:#ffb703;stroke-width:.2}
+.isel{display:grid;gap:8px;margin-top:8px}
+@media(max-width:800px){.terg{grid-template-columns:minmax(0,1fr)}.terc{order:-1}}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;color:#fff;background:var(--c);vertical-align:2px}
 #modebar{position:absolute;z-index:1000;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3);width:max-content;max-width:calc(100% - 24px);flex-wrap:wrap}
 #modebar[hidden]{display:none}
@@ -129,6 +162,7 @@ textarea{min-height:80px;resize:vertical}
   <div id="mapwrap"><div id="map"></div><div id="modebar" hidden></div></div>
 </main>
 <dialog id="dlg"></dialog>
+<dialog id="ter" class="big"></dialog>
 <div id="toast" role="status"></div>
 <input type="file" id="fJson" accept=".json,application/json" hidden>
 <input type="file" id="fGeo" accept=".kml,.geojson,.json" hidden>
@@ -149,8 +183,26 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const fmtDate=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?m[3]+'/'+m[2]+'/'+m[1]:'Sin fecha'};
 const personas=v=>num(v.adultos)+num(v.menores);
 const plural=(n,s,p)=>n+' '+(n===1?s:p);
-const ROLES=['Jefe/a de trabajo','Jefe/a de escuela','Monitor/a','Logística','Intendencia','Otro'];
-const ROLES_PL={'Jefe/a de trabajo':'Jefatura de trabajo','Jefe/a de escuela':'Jefas/es de escuela','Monitor/a':'Monitoras/es','Logística':'Logística','Intendencia':'Intendencia','Otro':'Otros roles'};
+const ROLES=['Jefe/a de trabajo','Jefe/a de escuela','Monitor/a','Logística','Intendencia','Referente de modalidad','Otro'];
+const TRABAS=['Calle cortada','Calle inundada','Calle complicada / barro','Otra'];
+const TER_ITEMS=[{t:'pozo',n:'Pozo',c:'#5b3a29',s:'P'},{t:'agua',n:'Caño de agua',c:'#1e88e5',s:'A'},{t:'ciego',n:'Pozo ciego / cámara',c:'#8d6e63',s:'C'},{t:'arbol',n:'Árbol',c:'#2e7d32',s:'Á'},{t:'poste',n:'Poste / cable',c:'#c79100',s:'E'},{t:'constr',n:'Construcción existente',c:'#607d8b',s:'X'},{t:'escombro',n:'Escombros / basura',c:'#ef6c00',s:'B'},{t:'zanja',n:'Zanja / desnivel',c:'#6a1b9a',s:'Z'},{t:'otro',n:'Otro',c:'#c62828',s:'?'}];
+const itemT=t=>TER_ITEMS.find(i=>i.t===t)||TER_ITEMS[TER_ITEMS.length-1];
+const obj=raw=>{if(raw&&typeof raw==='object'&&!Array.isArray(raw))return raw;try{const j=JSON.parse(raw||'{}');return j&&typeof j==='object'&&!Array.isArray(j)?j:{}}catch(e){return {}}};
+const okLL=p=>Array.isArray(p)&&p.length>=2&&p[0]!==null&&p[0]!==''&&isFinite(p[0])&&isFinite(p[1]);
+const num1=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)&&n>=0?Math.round(n*10)/10:0};
+const pick=(v,opts)=>opts.includes(v)?v:'';
+function cleanLog(raw){const o=obj(raw);
+  return {acopio:okLL(o.acopio)?[+o.acopio[0],+o.acopio[1]]:null,
+    camiones:(Array.isArray(o.camiones)?o.camiones:[]).filter(k=>k&&k.id).map(k=>({id:String(k.id),nombre:String(k.nombre||'Camión'),color:okColor(k.color),orden:(Array.isArray(k.orden)?k.orden:[]).map(String),camino:(Array.isArray(k.camino)?k.camino:[]).filter(okLL).map(q=>[+q[0],+q[1]]),notas:String(k.notas||'')})),
+    trabas:(Array.isArray(o.trabas)?o.trabas:[]).filter(t=>t&&t.id&&Array.isArray(t.pts)).map(t=>({id:String(t.id),tipo:TRABAS.includes(t.tipo)?t.tipo:'Otra',nota:String(t.nota||''),pts:t.pts.filter(okLL).map(q=>[+q[0],+q[1]])})).filter(t=>t.pts.length)}}
+function cleanTer(raw){const o=obj(raw);const vv=o.viv&&typeof o.viv==='object'?o.viv:null;
+  return {relevado:!!o.relevado,fecha:String(o.fecha||''),por:String(o.por||''),frente:num1(o.frente),fondo:num1(o.fondo),
+    desnivel:pick(o.desnivel,['No','Leve','Fuerte']),inunda:pick(o.inunda,['No','A veces','Sí']),acceso:pick(o.acceso,['Fácil','Difícil']),distCalle:num1(o.distCalle),demoler:pick(o.demoler,['No','Sí']),obs:String(o.obs||''),
+    viv:vv?{x:num1(vv.x),y:num1(vv.y),w:num1(vv.w)||6,h:num1(vv.h)||3}:null,
+    items:(Array.isArray(o.items)?o.items:[]).filter(i=>i&&i.id).map(i=>({id:String(i.id),t:itemT(i.t).t,x:num1(i.x),y:num1(i.y),nota:String(i.nota||'')}))}}
+const compl=v=>{const T=v.terreno,o=[];if(T.inunda==='Sí'||T.inunda==='A veces')o.push('Se inunda'+(T.inunda==='A veces'?' a veces':''));if(T.desnivel==='Fuerte')o.push('Desnivel fuerte');if(T.acceso==='Difícil')o.push('Acceso difícil');if(T.demoler==='Sí')o.push('Hay que demoler');
+  const cnt={};T.items.forEach(i=>{cnt[i.t]=(cnt[i.t]||0)+1});Object.keys(cnt).forEach(t=>o.push(itemT(t).n+(cnt[t]>1?' ×'+cnt[t]:'')));return o};
+const ROLES_PL={'Jefe/a de trabajo':'Jefatura de trabajo','Jefe/a de escuela':'Jefas/es de escuela','Monitor/a':'Monitoras/es','Logística':'Logística','Intendencia':'Intendencia','Referente de modalidad':'Referentes de modalidad','Otro':'Otros roles'};
 const MODS=['Voluntarios','Secundario','Empresa','Familia'];
 const modTxt=v=>v.modalidad+(v.modalidad!=='Voluntarios'&&v.modNombre?': '+v.modNombre:'');
 const ESC_COLORS=['#f28c28','#8e44ad','#2a9d5c','#e6b800','#1e88e5','#d6336c'];
@@ -164,9 +216,10 @@ function clean(raw){
   const cons=(raw&&Array.isArray(raw.cons)?raw.cons:[]).filter(c=>c&&c.barrioId)
     .map(c=>({id:String(c.id||uid()),barrioId:String(c.barrioId),fecha:String(c.fecha||''),nombre:String(c.nombre||''),notas:String(c.notas||''),
       escuelas:arr(c.escuelas).filter(e=>e&&e.id).map(e=>({id:String(e.id),nombre:String(e.nombre||'Escuela'),color:okColor(e.color)})),
+      log:cleanLog(c.logistica||c.log),
       equipo:arr(c.equipo).filter(q=>q&&q.nombre).map(q=>({id:String(q.id||uid()),nombre:String(q.nombre),rol:ROLES.includes(q.rol)?q.rol:'Otro',escuelaId:String(q.escuelaId||'')})),
       viviendas:(Array.isArray(c.viviendas)?c.viviendas:[]).filter(v=>v&&v.lat!==''&&v.lng!==''&&isFinite(v.lat)&&isFinite(v.lng))
-        .map(v=>({id:String(v.id||uid()),jefe:String(v.jefe||''),adultos:num(v.adultos),menores:num(v.menores),detalle:String(v.detalle||''),modalidad:MODS.includes(v.modalidad)?v.modalidad:'Voluntarios',modNombre:String(v.modNombre||''),escuelaId:String(v.escuelaId||''),jcs:arr(v.jcs).map(String).filter(Boolean).slice(0,3),lat:+v.lat,lng:+v.lng}))}));
+        .map(v=>({id:String(v.id||uid()),jefe:String(v.jefe||''),adultos:num(v.adultos),menores:num(v.menores),detalle:String(v.detalle||''),modalidad:MODS.includes(v.modalidad)?v.modalidad:'Voluntarios',modNombre:String(v.modNombre||''),escuelaId:String(v.escuelaId||''),jcs:arr(v.jcs).map(String).filter(Boolean).slice(0,3),cuads:arr(v.cuads).map(String).filter(Boolean),terreno:cleanTer(v.terreno),lat:+v.lat,lng:+v.lng}))}));
   return {barrios,cons};
 }
 /* Con config.js apuntando a la URL de Apps Script, los datos viven en la planilla compartida; sin eso, solo en este navegador. */
@@ -186,8 +239,8 @@ async function call(fn,...args){
 }
 const parseJ=s=>{try{return typeof s==='string'?JSON.parse(s):s}catch(e){return []}};
 const bRow=b=>({id:b.id,nombre:b.nombre,color:b.color,notas:b.notas,coords:JSON.stringify(b.coords.map(p=>[+p[0].toFixed(7),+p[1].toFixed(7)]))});
-const cRow=c=>({id:c.id,barrioId:c.barrioId,fecha:c.fecha,nombre:c.nombre,notas:c.notas,escuelas:JSON.stringify(c.escuelas||[]),equipo:JSON.stringify(c.equipo||[])});
-const vRow=(c,v)=>({id:v.id,consId:c.id,jefe:v.jefe,adultos:v.adultos,menores:v.menores,detalle:v.detalle,modalidad:v.modalidad||'Voluntarios',modNombre:v.modNombre||'',escuelaId:v.escuelaId||'',jcs:JSON.stringify(v.jcs||[]),lat:v.lat,lng:v.lng});
+const cRow=c=>({id:c.id,barrioId:c.barrioId,fecha:c.fecha,nombre:c.nombre,notas:c.notas,escuelas:JSON.stringify(c.escuelas||[]),equipo:JSON.stringify(c.equipo||[]),logistica:JSON.stringify(c.log||{})});
+const vRow=(c,v)=>({id:v.id,consId:c.id,jefe:v.jefe,adultos:v.adultos,menores:v.menores,detalle:v.detalle,modalidad:v.modalidad||'Voluntarios',modNombre:v.modNombre||'',escuelaId:v.escuelaId||'',jcs:JSON.stringify(v.jcs||[]),cuads:JSON.stringify(v.cuads||[]),terreno:JSON.stringify(v.terreno||{}),lat:v.lat,lng:v.lng});
 const fromRows=d=>clean({barrios:(d.barrios||[]).map(b=>({...b,coords:parseJ(b.coords)})),cons:(d.construcciones||[]).map(c=>({...c,viviendas:(d.viviendas||[]).filter(v=>v.consId===c.id)}))});
 const toRows=s=>({barrios:s.barrios.map(bRow),construcciones:s.cons.map(cRow),viviendas:s.cons.flatMap(c=>c.viviendas.map(v=>vRow(c,v)))});
 let S={barrios:[],cons:[]},pending=0;
@@ -222,7 +275,8 @@ const esri=(svc,o)=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/ser
 const sat=esri('World_Imagery',{attribution:'Imágenes © Esri'});
 const satCalles=L.layerGroup([esri('World_Imagery',{attribution:'Imágenes © Esri'}),esri('Reference/World_Transportation'),esri('Reference/World_Boundaries_and_Places')]);
 L.control.layers({'Calles':calles,'Satélite':sat,'Satélite con calles':satCalles},null,{position:'topright',collapsed:false}).addTo(map);
-const gB=L.layerGroup().addTo(map),gV=L.layerGroup().addTo(map);
+const gB=L.layerGroup().addTo(map),gL=L.layerGroup().addTo(map),gV=L.layerGroup().addTo(map);
+let sub='resumen',rutaK=null,drawFor=null;
 let bLayers={};
 map.pm.setLang('es');
 map.pm.setGlobalOptions({allowSelfIntersection:false,snappable:true,templineStyle:{color:'#0092dd'},hintlineStyle:{color:'#0092dd',dashArray:'5,5'},pathOptions:{color:'#0092dd'}});
@@ -232,8 +286,15 @@ const barrioOf=c=>byId(S.barrios,c.barrioId);
 const isOut=(c,v)=>{const b=barrioOf(c);return b?!inside(v.lat,v.lng,b.coords):false};
 
 function drawMap(){
-  gB.clearLayers();gV.clearLayers();bLayers={};
+  gB.clearLayers();gL.clearLayers();gV.clearLayers();bLayers={};
   const selC=sel&&byId(S.cons,sel);
+  if(selC){const lg=selC.log;
+    lg.trabas.forEach(t=>{const l=t.pts.length>1?L.polyline(t.pts,{color:'#d00000',weight:8,opacity:.9,dashArray:'1,12',lineCap:'round'}):L.circleMarker(t.pts[0],{radius:11,color:'#d00000',weight:4,fillColor:'#fff',fillOpacity:1});
+      l.bindTooltip(esc(t.tipo)).bindPopup(`<b>${esc(t.tipo)}</b>${t.nota?'<br>'+esc(t.nota):''}`).addTo(gL)});
+    if(sub==='logistica'){
+      if(lg.acopio)L.marker(lg.acopio,{icon:L.divIcon({className:'',html:'<span class="acopio">Acopio</span>',iconSize:[70,26],iconAnchor:[35,13]})}).addTo(gL);
+      lg.camiones.forEach(k=>{const pts=k.camino.length>1?k.camino:[...(lg.acopio?[lg.acopio]:[]),...k.orden.map(id=>byId(selC.viviendas,id)).filter(Boolean).map(v=>[v.lat,v.lng])];
+        if(pts.length>1)L.polyline(pts,{color:k.color,weight:5,opacity:.9,dashArray:k.camino.length>1?null:'10,8'}).bindTooltip(esc(k.nombre),{sticky:true}).addTo(gL)})}}
   S.barrios.forEach(b=>{
     const on=!selC||selC.barrioId===b.id;
     const p=L.polygon(b.coords,{color:b.color,weight:on?3:1.5,opacity:on?1:.5,fillOpacity:on?.18:.06}).addTo(gB);
@@ -247,8 +308,9 @@ function drawMap(){
     const col=okColor((barrioOf(c)||{}).color);
     c.viviendas.forEach((v,i)=>{
       const es=byId(c.escuelas,v.escuelaId);
-      const m=L.marker([v.lat,v.lng],{draggable:!!selC&&!mode,icon:L.divIcon({className:'',html:`<span class="num" style="--c:${es?es.color:col}">${i+1}</span>`,iconSize:[28,28],iconAnchor:[14,14],popupAnchor:[0,-12]})});
+      const m=L.marker([v.lat,v.lng],{draggable:!!selC&&!mode,icon:L.divIcon({className:'',html:`<span class="num${selC&&sub==='terreno'&&v.terreno.relevado?' ok':''}" style="--c:${es?es.color:col}">${i+1}</span>`,iconSize:[28,28],iconAnchor:[14,14],popupAnchor:[0,-12]})});
       m.bindPopup(`<b>${esc(v.jefe)}</b><br>${plural(num(v.adultos),'adulto','adultos')} · ${plural(num(v.menores),'menor','menores')}${v.detalle?'<br>'+esc(v.detalle):''}<br>${esc(modTxt(v))}${es?' · '+esc(es.nombre):''}${v.jcs.length?'<br>JC: '+esc(v.jcs.join(', ')):''}<br><span class="meta">${esc((barrioOf(c)||{}).nombre||'')} · ${fmtDate(c.fecha)}</span>${selC?'<br><span class="meta">Podés arrastrar el punto para corregirlo.</span>':'<br><button class="btn sm" data-act="openC" data-id="'+esc(c.id)+'">Ver construcción</button>'}`);
+      m.on('click',()=>{if(mode==='ruta'){m.closePopup();setTimeout(()=>addStop(c,v),0)}});
       m.on('dragend',()=>{const ll=m.getLatLng();v.lat=ll.lat;v.lng=ll.lng;sync('upsert','viviendas',vRow(c,v));render()});
       m.addTo(gV);
     });
@@ -264,30 +326,47 @@ function setMode(m,text,btns){
   bar.innerHTML=`<span>${text}</span>`+btns.map(b=>`<button class="btn sm ${b.pri?'pri':''}" data-act="${b.act}">${b.t}</button>`).join('');
 }
 function endMode(){
-  if(mode==='draw')map.pm.disableDraw();
+  if(['draw','camino','trabaT'].includes(mode))map.pm.disableDraw();
+  rutaK=null;
   if(editLayer){editLayer.pm.disable();editLayer=null}
   map.getContainer().classList.remove('crosshair');
   mode=null;$('#modebar').hidden=true;drawMap();render();
 }
 map.on('pm:create',async e=>{
   map.removeLayer(e.layer);
-  const coords=e.layer.getLatLngs()[0].map(p=>[p.lat,p.lng]);
+  const df=drawFor;drawFor=null;const lls=e.layer.getLatLngs();
   endMode();
+  if(df){const c=byId(S.cons,sel);if(!c)return;const pts=lls.map(p=>[p.lat,p.lng]);
+    if(df.kind==='camino'){const k=byId(c.log.camiones,df.id);if(k){k.camino=pts;saveC(c);toast('Camino guardado')}}
+    else if(df.kind==='traba')addTraba(c,pts);
+    return}
+  const coords=lls[0].map(p=>[p.lat,p.lng]);
   const v=await ask('Nuevo barrio',[{k:'nombre',l:'Nombre del barrio',req:1},{k:'color',l:'Color en el mapa',type:'color'},{k:'notas',l:'Notas',type:'textarea',hint:'Referentes, accesos, lo que sirva'}],{color:COLORS[S.barrios.length%COLORS.length]});
   if(!v)return;
   const nb={id:uid(),nombre:v.nombre,color:okColor(v.color),notas:v.notas,coords};S.barrios.push(nb);
   sync('upsert','barrios',bRow(nb));tab='barrios';drawMap();render();toast('Barrio guardado');
 });
 map.on('click',async e=>{
+  const c=byId(S.cons,sel);
+  if(mode==='acopio'&&c){c.log.acopio=[e.latlng.lat,e.latlng.lng];endMode();saveC(c);return toast('Acopio marcado')}
+  if(mode==='trabaP'&&c){endMode();return addTraba(c,[[e.latlng.lat,e.latlng.lng]])}
   if(mode!=='viv')return;
-  const c=byId(S.cons,sel);if(!c)return endMode();
+  if(!c)return endMode();
   const last=c.viviendas[c.viviendas.length-1];
   const v=await vivForm('Nueva vivienda',{escuelaId:last?last.escuelaId:'',modalidad:last?last.modalidad:'Voluntarios',modNombre:last?last.modNombre:''},c);
   if(!v)return;
-  const nv={id:uid(),...v,lat:e.latlng.lat,lng:e.latlng.lng};c.viviendas.push(nv);
+  const nv={id:uid(),...v,terreno:cleanTer({}),lat:e.latlng.lat,lng:e.latlng.lng};c.viviendas.push(nv);
   sync('upsert','viviendas',vRow(c,nv));drawMap();render();
   toast(isOut(c,{lat:e.latlng.lat,lng:e.latlng.lng})?'Vivienda guardada, pero quedó fuera del barrio':'Vivienda guardada. Hacé clic para ubicar otra.');
 });
+
+function saveC(c){sync('upsert','construcciones',cRow(c));drawMap();render()}
+async function addTraba(c,pts){
+  const v=await ask(pts.length>1?'Nuevo tramo con traba':'Nueva traba',[{k:'tipo',l:'Tipo',type:'select',opts:TRABAS.map(t=>({v:t,t}))},{k:'nota',l:'Detalle',type:'textarea',hint:'Ej. "inundada después de lluvia, pasa solo camioneta"'}],{tipo:'Calle cortada'});
+  if(!v)return drawMap();c.log.trabas.push({id:uid(),tipo:v.tipo,nota:v.nota,pts});saveC(c);toast('Traba guardada')}
+function addStop(c,v){const k=byId(c.log.camiones,rutaK);if(!k)return;
+  if(k.orden.includes(v.id))return toast('Esa vivienda ya está en el recorrido');
+  k.orden.push(v.id);sync('upsert','construcciones',cRow(c));render();drawMap();toast(`Parada ${k.orden.length}: ${v.jefe}`)}
 
 /* ---------- diálogo ---------- */
 function ask(title,fields,vals={},ok='Guardar',msg=''){
@@ -313,9 +392,9 @@ async function vivForm(t,v,c){
   const r=await ask(t,[{k:'jefe',l:'Jefe/a de familia',req:1},[{k:'adultos',l:'Adultos',type:'number',hint:'18 o más'},{k:'menores',l:'Menores',type:'number',hint:'0 a 17'}],{k:'detalle',l:'Composición familiar',type:'textarea',hint:'Quiénes son, edades, discapacidad, embarazo, etc.'},
     [{k:'modalidad',l:'Modalidad',type:'select',opts:MODS.map(m=>({v:m,t:m}))},{k:'modNombre',l:'Nombre',hint:'Escuela, empresa o familia'}],
     ...(c.escuelas.length?[{k:'escuelaId',l:'Escuela',type:'select',opts:escOpts(c,'Sin asignar')}]:[]),
-    [{k:'jc1',l:'JC 1'},{k:'jc2',l:'JC 2'},{k:'jc3',l:'JC 3'}]],{modalidad:'Voluntarios',...v,jc1:jc[0]||'',jc2:jc[1]||'',jc3:jc[2]||''});
+    [{k:'jc1',l:'JC 1'},{k:'jc2',l:'JC 2'},{k:'jc3',l:'JC 3'}],{k:'cuads',l:'Cuadrilleros/as',type:'textarea',hint:'Separá los nombres con comas'}],{modalidad:'Voluntarios',...v,jc1:jc[0]||'',jc2:jc[1]||'',jc3:jc[2]||'',cuads:(v.cuads||[]).join(', ')});
   if(!r)return null;
-  return {jefe:r.jefe,adultos:r.adultos,menores:r.menores,detalle:r.detalle,modalidad:r.modalidad,modNombre:r.modalidad==='Voluntarios'?'':r.modNombre,escuelaId:c.escuelas.length?r.escuelaId:'',jcs:[r.jc1,r.jc2,r.jc3].filter(Boolean)};
+  return {jefe:r.jefe,adultos:r.adultos,menores:r.menores,detalle:r.detalle,modalidad:r.modalidad,modNombre:r.modalidad==='Voluntarios'?'':r.modNombre,escuelaId:c.escuelas.length?r.escuelaId:'',jcs:[r.jc1,r.jc2,r.jc3].filter(Boolean),cuads:r.cuads.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean)};
 }
 const consForm=(t,c)=>ask(t,[{k:'barrioId',l:'Barrio',type:'select',req:1,opts:S.barrios.map(b=>({v:b.id,t:b.nombre}))},{k:'fecha',l:'Fecha de construcción',type:'date',req:1},{k:'nombre',l:'Nombre o etiqueta',hint:'Opcional, ej. "Construcción de invierno"'},{k:'notas',l:'Notas',type:'textarea'}],c);
 let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3200)}
@@ -341,28 +420,148 @@ function consHtml(){
     (!S.barrios.length?`<div class="empty"><b>Primero cargá un barrio.</b><br>Cada construcción pertenece a un barrio ya dibujado.</div>`
     :cs.length?`<ul class="list">${items}</ul>`:`<div class="empty"><b>Todavía no hay construcciones.</b><br>Creá una eligiendo el barrio y la fecha, y después ubicá cada vivienda en el mapa.</div>`);
 }
+const SUBS=[['resumen','Resumen'],['viviendas','Viviendas'],['equipo','Equipo'],['logistica','Logística'],['terreno','Terreno']];
 function detailHtml(c){
-  const b=barrioOf(c)||{};const col=okColor(b.color);
-  const np=c.viviendas.reduce((a,v)=>a+personas(v),0),nm=c.viviendas.reduce((a,v)=>a+num(v.menores),0);
-  const tag=e=>e?`<span class="tag" style="--c:${e.color}">${esc(e.nombre)}</span>`:'';
-  const vs=c.viviendas.map((v,i)=>{const e=byId(c.escuelas,v.escuelaId);return `<li class="card"><span class="num" style="--c:${e?e.color:col}">${i+1}</span><div><b>${esc(v.jefe)}</b> ${tag(e)}<div class="meta">${plural(num(v.adultos),'adulto','adultos')} · ${plural(num(v.menores),'menor','menores')}</div>${v.detalle?'<div>'+esc(v.detalle)+'</div>':''}<div class="meta">${esc(modTxt(v))}${v.jcs.length?' · JC: '+esc(v.jcs.join(', ')):''}</div>${isOut(c,v)?'<div class="out">Está fuera del contorno del barrio</div>':''}</div>
+  const b=barrioOf(c)||{};
+  const body=sub==='viviendas'?vivHtml(c):sub==='equipo'?equipoHtml(c):sub==='logistica'?logHtml(c):sub==='terreno'?terHtml(c):resumenHtml(c);
+  return `<button class="back" data-act="back">← Todas las construcciones</button>
+  <div class="dhead"><div><h2>${esc(b.nombre||'Barrio borrado')}</h2><div class="meta">${fmtDate(c.fecha)}${c.nombre?' · '+esc(c.nombre):''}</div></div><button class="btn sm" data-act="editC">Editar datos</button></div>
+  ${c.notas?'<p>'+esc(c.notas)+'</p>':''}
+  <div class="subtabs">${SUBS.map(([k,t])=>`<button data-act="sub" data-id="${k}" aria-selected="${sub===k}">${t}</button>`).join('')}</div>${body}`;
+}
+const tag=e=>e?`<span class="tag" style="--c:${e.color}">${esc(e.nombre)}</span>`:'';
+const pinOf=(c,v)=>{const e=byId(c.escuelas,v.escuelaId);return `<span class="num" style="--c:${e?e.color:okColor((barrioOf(c)||{}).color)}">${c.viviendas.indexOf(v)+1}</span>`};
+function resumenHtml(c){
+  const V=c.viviendas,n=V.length,np=V.reduce((a,v)=>a+personas(v),0),nm=V.reduce((a,v)=>a+num(v.menores),0);
+  const jcs=new Set(V.flatMap(v=>v.jcs.map(x=>x.trim().toLowerCase()))).size,cu=new Set(V.flatMap(v=>v.cuads.map(x=>x.trim().toLowerCase()))).size;
+  const rel=V.filter(v=>v.terreno.relevado).length;
+  const kp=(b,t,s)=>`<div><b>${b}</b><span>${t}${s?'<br><small>'+s+'</small>':''}</span></div>`;
+  const mods=MODS.map(m=>{const vs=V.filter(v=>v.modalidad===m);const names={};vs.forEach(v=>{if(v.modNombre)names[v.modNombre]=(names[v.modNombre]||0)+1});
+    return `<div class="mrow"><span>${m}</span><div class="mbar"><i style="width:${n?vs.length/n*100:0}%"></i></div><b>${vs.length}</b></div>${Object.keys(names).length?`<div class="mnames">${Object.entries(names).map(([k,q])=>esc(k)+(q>1?' ('+q+')':'')).join(' · ')}</div>`:''}`}).join('');
+  const rows=[...c.escuelas,...(c.escuelas.length&&V.some(v=>!byId(c.escuelas,v.escuelaId))?[{id:'',nombre:'Sin escuela',color:'#8a99a8'}]:[])].map(e=>{
+    const vs=V.filter(v=>e.id?v.escuelaId===e.id:!byId(c.escuelas,v.escuelaId));const q=r=>c.equipo.filter(p=>p.rol===r&&p.escuelaId===e.id&&e.id).map(p=>p.nombre);
+    return `<tr><td>${e.id?tag(e):'Sin escuela'}</td><td class="n">${vs.length}</td><td class="n">${vs.reduce((a,v)=>a+personas(v),0)}</td><td>${esc(q('Jefe/a de escuela').join(', '))}</td><td>${esc(q('Monitor/a').join(', '))}</td><td class="n">${vs.reduce((a,v)=>a+v.jcs.length,0)}</td></tr>`}).join('');
+  const roles=ROLES.map(r=>{const ps=c.equipo.filter(p=>p.rol===r);return ps.length?`<li><b>${ROLES_PL[r]}</b> ${esc(ps.map(p=>p.nombre).join(', '))}</li>`:''}).join('');
+  const al=[];
+  const out=V.filter(v=>isOut(c,v));if(out.length)al.push(`${plural(out.length,'vivienda quedó','viviendas quedaron')} fuera del contorno del barrio`);
+  const sinJC=V.filter(v=>!v.jcs.length);if(n&&sinJC.length)al.push(`${plural(sinJC.length,'vivienda','viviendas')} sin JC: ${esc(sinJC.map(v=>v.jefe).join(', '))}`);
+  if(c.escuelas.length){const se=V.filter(v=>!byId(c.escuelas,v.escuelaId));if(se.length)al.push(`${plural(se.length,'vivienda','viviendas')} sin escuela asignada`)}
+  if(n&&rel<n)al.push(`${plural(n-rel,'terreno','terrenos')} sin relevar`);
+  V.filter(v=>compl(v).length).forEach(v=>al.push(`Terreno de ${esc(v.jefe)}: ${esc(compl(v).join(', '))}`));
+  if(c.log.camiones.length){V.forEach(v=>{const falta=c.log.camiones.filter(k=>!k.orden.includes(v.id));if(falta.length)al.push(`${esc(v.jefe)} no está en el recorrido de ${esc(falta.map(k=>k.nombre).join(', '))}`)})}
+  if(c.log.trabas.length)al.push(`${plural(c.log.trabas.length,'traba marcada','trabas marcadas')} en las calles`);
+  return `<div class="stats">${kp(n,'viviendas')}${kp(np,'personas',nm+' menores')}${kp(c.escuelas.length,'escuelas')}${kp(c.equipo.length,'en el equipo',jcs+' JC · '+cu+' cuadrilleros')}${kp(rel+'/'+n,'terrenos relevados')}${kp(c.log.camiones.length,'camiones',plural(c.log.trabas.length,'traba','trabas'))}</div>
+  <div class="sech"><h3>Modalidades</h3></div>${n?mods:'<div class="empty">Todavía no hay viviendas.</div>'}
+  ${rows?`<div class="sech"><h3>Por escuela</h3></div><div class="scroll"><table class="tb"><thead><tr><th>Escuela</th><th class="n">Viv.</th><th class="n">Pers.</th><th>Jefes/as</th><th>Monitores</th><th class="n">JC</th></tr></thead><tbody>${rows}</tbody></table></div>`:''}
+  <div class="sech"><h3>Equipo</h3></div>${roles?`<ul class="roles">${roles}</ul>`:'<div class="empty">Sin equipo cargado.</div>'}
+  <div class="sech"><h3>Pendientes y alertas</h3></div>${al.length?`<ul class="alerts">${al.map(x=>'<li>'+x+'</li>').join('')}</ul>`:'<div class="empty">Nada pendiente.</div>'}
+  <button class="btn danger" style="margin-top:24px" data-act="delC">Borrar construcción</button>`;
+}
+function vivHtml(c){
+  const vs=c.viviendas.map(v=>{const e=byId(c.escuelas,v.escuelaId);return `<li class="card">${pinOf(c,v)}<div><b>${esc(v.jefe)}</b> ${tag(e)}<div class="meta">${plural(num(v.adultos),'adulto','adultos')} · ${plural(num(v.menores),'menor','menores')}</div>${v.detalle?'<div>'+esc(v.detalle)+'</div>':''}<div class="meta">${esc(modTxt(v))}${v.jcs.length?' · JC: '+esc(v.jcs.join(', ')):''}</div>${v.cuads.length?'<div class="meta">Cuadrilla: '+esc(v.cuads.join(', '))+'</div>':''}${isOut(c,v)?'<div class="out">Está fuera del contorno del barrio</div>':''}</div>
     <div class="acts"><button class="btn sm" data-act="zoomV" data-id="${esc(v.id)}">Ver</button><button class="btn sm" data-act="editV" data-id="${esc(v.id)}">Editar</button><button class="btn sm danger" data-act="delV" data-id="${esc(v.id)}">Borrar</button></div></li>`}).join('');
   const escs=c.escuelas.map(e=>{const nv=c.viviendas.filter(v=>v.escuelaId===e.id).length;const gente=c.equipo.filter(q=>q.escuelaId===e.id).map(q=>q.nombre);
     return `<li class="card"><div class="row"><span class="dot" style="background:${e.color}"></span><span><b>${esc(e.nombre)}</b><small>${plural(nv,'vivienda','viviendas')}${gente.length?' · '+esc(gente.join(', ')):''}</small></span></div>
     <div class="acts"><button class="btn sm" data-act="editE" data-id="${esc(e.id)}">Editar</button><button class="btn sm danger" data-act="delE" data-id="${esc(e.id)}">Borrar</button></div></li>`}).join('');
-  const eq=ROLES.map(r=>{const ps=c.equipo.filter(q=>q.rol===r);if(!ps.length)return '';
-    return `<h4>${ROLES_PL[r]}</h4><ul class="ppl">${ps.map(q=>`<li><span><b>${esc(q.nombre)}</b> ${tag(byId(c.escuelas,q.escuelaId))}</span><span class="acts"><button class="btn sm" data-act="editP" data-id="${esc(q.id)}">Editar</button><button class="btn sm danger" data-act="delP" data-id="${esc(q.id)}">Quitar</button></span></li>`).join('')}</ul>`}).join('');
-  return `<button class="back" data-act="back">← Todas las construcciones</button>
-  <h2>${esc(b.nombre||'Barrio borrado')}</h2><div class="meta">${fmtDate(c.fecha)}${c.nombre?' · '+esc(c.nombre):''}</div>${c.notas?'<p>'+esc(c.notas)+'</p>':''}
-  <div class="stats"><div><b>${c.viviendas.length}</b><span>viviendas</span></div><div><b>${np}</b><span>personas</span></div><div><b>${nm}</b><span>menores</span></div></div>
-  <div class="bar"><button class="btn pri" data-act="addV">+ Ubicar vivienda</button><button class="btn" data-act="editC">Editar datos</button></div>
+  return `<div class="bar" style="margin-top:12px"><button class="btn pri" data-act="addV">+ Ubicar vivienda</button></div>
   <div class="sech"><h3>Escuelas</h3><button class="btn sm" data-act="addE">+ Escuela</button></div>
   ${escs?`<ul class="list">${escs}</ul>`:'<div class="empty">Si la construcción se divide en escuelas (por ejemplo naranja y violeta), creálas acá y después asignales viviendas y equipo.</div>'}
   <div class="sech"><h3>Viviendas</h3></div>
-  ${c.viviendas.length?`<ol class="viv">${vs}</ol>`:'<div class="empty"><b>Sin viviendas todavía.</b><br>Tocá “Ubicar vivienda” y hacé clic en el mapa donde va cada una.</div>'}
-  <div class="sech"><h3>Equipo</h3><button class="btn sm" data-act="addP">+ Personas</button></div>
-  ${eq||'<div class="empty">Cargá la jefatura de trabajo, jefas/es de escuela, monitoras/es, logística e intendencia. Los JC se cargan en cada vivienda.</div>'}
-  <button class="btn danger" style="margin-top:20px" data-act="delC">Borrar construcción</button>`;
+  ${c.viviendas.length?`<ol class="viv">${vs}</ol>`:'<div class="empty"><b>Sin viviendas todavía.</b><br>Tocá “Ubicar vivienda” y hacé clic en el mapa donde va cada una.</div>'}`;
+}
+function equipoHtml(c){
+  const eq=ROLES.map(r=>{const ps=c.equipo.filter(q=>q.rol===r);if(!ps.length)return '';
+    return `<h4>${ROLES_PL[r]}</h4><ul class="ppl">${ps.map(q=>`<li><span><b>${esc(q.nombre)}</b> ${tag(byId(c.escuelas,q.escuelaId))}</span><span class="acts"><button class="btn sm" data-act="editP" data-id="${esc(q.id)}">Editar</button><button class="btn sm danger" data-act="delP" data-id="${esc(q.id)}">Quitar</button></span></li>`).join('')}</ul>`}).join('');
+  return `<div class="sech"><h3>Equipo</h3><button class="btn sm pri" data-act="addP">+ Personas</button></div>
+  ${eq||'<div class="empty">Cargá jefatura de trabajo, jefas/es de escuela, monitoras/es, logística, intendencia y referentes de modalidad. Los JC y cuadrilleros se cargan en cada vivienda.</div>'}`;
+}
+function logHtml(c){
+  const lg=c.log;
+  const ks=lg.camiones.map(k=>{const st=k.orden.map((id,i)=>{const v=byId(c.viviendas,id);if(!v)return '';const d=k.id+'|'+i;
+      return `<li>${pinOf(c,v)}<span>${i+1}º · ${esc(v.jefe)}</span><span class="acts"><button class="btn sm" data-act="upS" data-id="${esc(d)}" aria-label="Subir">↑</button><button class="btn sm" data-act="dnS" data-id="${esc(d)}" aria-label="Bajar">↓</button><button class="btn sm danger" data-act="rmS" data-id="${esc(d)}" aria-label="Sacar">✕</button></span></li>`}).join('');
+    const falta=c.viviendas.filter(v=>!k.orden.includes(v.id)).length;
+    return `<li class="card"><div class="row"><span class="dot" style="background:${k.color}"></span><span><b>${esc(k.nombre)}</b><small>${plural(k.orden.length,'parada','paradas')}${falta?' · faltan '+falta:''}${k.camino.length>1?' · camino dibujado':''}</small></span></div>${k.notas?'<div class="meta">'+esc(k.notas)+'</div>':''}
+      ${st?`<ol class="stops">${st}</ol>`:''}
+      <div class="acts"><button class="btn sm pri" data-act="rutaK" data-id="${esc(k.id)}">${k.orden.length?'Agregar paradas':'Armar recorrido'}</button><button class="btn sm" data-act="caminoK" data-id="${esc(k.id)}">${k.camino.length>1?'Redibujar camino':'Dibujar camino'}</button>${k.camino.length>1?`<button class="btn sm" data-act="delCam" data-id="${esc(k.id)}">Quitar camino</button>`:''}<button class="btn sm" data-act="editK" data-id="${esc(k.id)}">Editar</button><button class="btn sm danger" data-act="delK" data-id="${esc(k.id)}">Borrar</button></div></li>`}).join('');
+  const ts=lg.trabas.map(t=>`<li class="card"><div class="row"><span class="dot" style="background:#d00000"></span><span><b>${esc(t.tipo)}</b><small>${t.pts.length>1?'Tramo':'Punto'}${t.nota?' · '+esc(t.nota):''}</small></span></div>
+    <div class="acts"><button class="btn sm" data-act="zoomT" data-id="${esc(t.id)}">Ver</button><button class="btn sm" data-act="editT" data-id="${esc(t.id)}">Editar</button><button class="btn sm danger" data-act="delT" data-id="${esc(t.id)}">Borrar</button></div></li>`).join('');
+  return `<div class="sech"><h3>Acopio</h3><span class="acts" style="margin:0">${lg.acopio?'<button class="btn sm danger" data-act="delAcopio">Quitar</button>':''}<button class="btn sm" data-act="setAcopio">${lg.acopio?'Mover':'Marcar en el mapa'}</button></span></div>
+  <p class="meta">Dónde arrancan o descargan los camiones. El recorrido se dibuja desde ahí.</p>
+  <div class="sech"><h3>Camiones</h3><button class="btn sm pri" data-act="addK">+ Camión</button></div>
+  ${ks?`<ul class="list">${ks}</ul>`:'<div class="empty">Creá un camión por material (por ejemplo pilotes o paneles) y armá su recorrido tocando las viviendas en orden. Si querés marcar por qué calles va, dibujá el camino.</div>'}
+  <div class="sech"><h3>Trabas en las calles</h3><span class="acts" style="margin:0"><button class="btn sm" data-act="trabaP">+ Punto</button><button class="btn sm" data-act="trabaT">+ Tramo</button></span></div>
+  ${ts?`<ul class="list">${ts}</ul>`:'<div class="empty">Marcá calles cortadas, inundadas o complicadas que los camiones tienen que evitar. Se ven en rojo en el mapa.</div>'}`;
+}
+function terHtml(c){
+  const V=c.viviendas,rel=V.filter(v=>v.terreno.relevado).length;
+  const li=V.map(v=>{const T=v.terreno,cp=compl(v);return `<li class="card">${pinOf(c,v)}<div><b>${esc(v.jefe)}</b> ${T.relevado?'<span class="tag" style="--c:#2a9d5c">Relevado</span>':'<span class="tag" style="--c:#8a99a8">Sin relevar</span>'}
+    <div class="meta">${T.frente&&T.fondo?T.frente+' × '+T.fondo+' m':'Sin medidas'}${T.por?' · '+esc(T.por):''}${T.fecha?' · '+fmtDate(T.fecha):''}</div>${cp.length?'<div class="out">'+esc(cp.join(' · '))+'</div>':''}${T.obs?'<div>'+esc(T.obs)+'</div>':''}</div>
+    <div class="acts"><button class="btn sm pri" data-act="relevar" data-id="${esc(v.id)}">${T.relevado||T.items.length?'Ver croquis':'Relevar terreno'}</button><button class="btn sm" data-act="zoomV" data-id="${esc(v.id)}">Ver en el mapa</button></div></li>`}).join('');
+  return `<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${rel}/${V.length}</b><span>terrenos relevados</span></div><div><b>${V.filter(v=>compl(v).length).length}</b><span>con complicaciones</span></div></div>
+  ${V.length?`<ol class="viv">${li}</ol>`:'<div class="empty">Primero ubicá las viviendas en la pestaña Viviendas.</div>'}`;
+}
+
+/* ---------- croquis del terreno ---------- */
+function openTerreno(c,v){
+  const T=JSON.parse(JSON.stringify(v.terreno));if(!T.frente)T.frente=10;if(!T.fondo)T.fondo=20;
+  if(!T.viv)T.viv={x:Math.max(0,Math.round((T.frente-6)/2*10)/10),y:Math.max(0,Math.round((T.fondo/2-1.5)*10)/10),w:6,h:3};
+  let tool=null,selId=null,drag=null;
+  const d=$('#ter');
+  const mons=c.equipo.filter(q=>q.rol==='Monitor/a').map(q=>q.nombre);
+  const sel_=(k,l,opts)=>`<label>${l}<select name="${k}"><option value="">—</option>${opts.map(o=>`<option${T[k]===o?' selected':''}>${o}</option>`).join('')}</select></label>`;
+  d.innerHTML=`<form class="terw"><div class="terh"><h3>Terreno de ${esc(v.jefe)}</h3><button type="button" class="btn sm" id="tx">Cancelar</button><button class="btn sm pri">Guardar</button></div>
+   <div class="terg"><div class="terf">
+    <div class="two"><label>Frente (m)<input name="frente" inputmode="decimal" value="${T.frente}"></label><label>Fondo (m)<input name="fondo" inputmode="decimal" value="${T.fondo}"></label></div>
+    <div class="two">${sel_('desnivel','Desnivel',['No','Leve','Fuerte'])}${sel_('inunda','¿Se inunda?',['No','A veces','Sí'])}</div>
+    <div class="two">${sel_('acceso','Acceso para descargar',['Fácil','Difícil'])}<label>Distancia a la calle (m)<input name="distCalle" inputmode="decimal" value="${T.distCalle||''}"></label></div>
+    ${sel_('demoler','¿Hay que demoler o desarmar algo?',['No','Sí'])}
+    <div class="two"><label>Vivienda: ancho (m)<input name="vw" inputmode="decimal" value="${T.viv.w}"></label><label>Largo (m)<input name="vh" inputmode="decimal" value="${T.viv.h}"></label></div>
+    <button type="button" class="btn sm" id="rot">Girar vivienda</button>
+    <div class="two"><label>Relevó<input name="por" list="monl" value="${esc(T.por)}"><datalist id="monl">${mons.map(m=>`<option value="${esc(m)}">`).join('')}</datalist></label><label>Fecha<input name="fecha" type="date" value="${esc(T.fecha||today())}"></label></div>
+    <label>Observaciones<textarea name="obs">${esc(T.obs)}</textarea></label>
+    <label class="chk"><input type="checkbox" name="relevado"${T.relevado?' checked':''}> Relevamiento completo</label>
+   </div><div class="terc">
+    <div class="pal">${TER_ITEMS.map(i=>`<button type="button" class="pi" data-t="${i.t}"><span class="sym" style="background:${i.c}">${i.s}</span>${i.n}</button>`).join('')}</div>
+    <p class="meta" id="thint"></p>
+    <svg id="cro" role="img" aria-label="Croquis del terreno"></svg>
+    <div id="isel"></div>
+   </div></div></form>`;
+  const f=d.querySelector('form'),svg=d.querySelector('#cro');
+  const r1=x=>Math.round(x*10)/10,cl=(x,a,b)=>Math.min(Math.max(x,a),Math.max(a,b));
+  const hint=()=>{const vv=T.viv;d.querySelector('#thint').textContent=tool?`Tocá el croquis donde está: ${itemT(tool).n}.`:`Vivienda a ${r1(Math.max(0,T.fondo-vv.y-vv.h))} m del frente y ${r1(Math.max(0,vv.x))} m del lateral izquierdo. Elegí un elemento y tocá el croquis para ubicarlo; arrastrá para mover.`};
+  function draw(){const W=T.frente,H=T.fondo,m=1.6,vv=T.viv,fs=Math.max(.5,Math.min(W,H)/18);
+    let g='';for(let x=0;x<=W;x++)g+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" class="${x%5?'g1':'g5'}"/>`;for(let y=0;y<=H;y++)g+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" class="${y%5?'g1':'g5'}"/>`;
+    svg.setAttribute('viewBox',`${-m} ${-m} ${W+2*m} ${H+2*m}`);
+    svg.innerHTML=`<rect x="0" y="0" width="${W}" height="${H}" class="lot"/>${g}<rect x="0" y="0" width="${W}" height="${H}" class="lotb"/>
+    <text x="${W/2}" y="${H+m*.75}" font-size="${fs}" text-anchor="middle" class="lbl">Calle · frente ${W} m</text><text x="${W/2}" y="${-m*.35}" font-size="${fs}" text-anchor="middle" class="lbl">Fondo · ${H} m</text>
+    <g data-k="viv"><rect x="${vv.x}" y="${vv.y}" width="${vv.w}" height="${vv.h}" class="vivr"/><text x="${vv.x+vv.w/2}" y="${vv.y+vv.h/2}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" class="vivt">Vivienda ${vv.w}×${vv.h}</text></g>
+    ${T.items.map(it=>{const t=itemT(it.t),R=Math.max(.45,fs*.75);return `<g data-k="it" data-id="${esc(it.id)}">${it.id===selId?`<circle cx="${it.x}" cy="${it.y}" r="${R*1.6}" class="selr"/>`:''}<circle cx="${it.x}" cy="${it.y}" r="${R}" fill="${t.c}" stroke="#fff" stroke-width="${R*.2}"/><text x="${it.x}" y="${it.y}" font-size="${R*1.1}" text-anchor="middle" dominant-baseline="central" fill="#fff" font-weight="800">${t.s}</text></g>`}).join('')}`;hint()}
+  function showSel(){const it=T.items.find(i=>i.id===selId),box=d.querySelector('#isel');
+    if(!it){box.innerHTML='';return}
+    box.innerHTML=`<div class="card isel"><b>${itemT(it.t).n}</b><label>Nota<input id="inota" value="${esc(it.nota)}" placeholder="Ej. 1,5 m de profundidad"></label><button type="button" class="btn sm danger" id="idel">Borrar elemento</button></div>`;
+    box.querySelector('#inota').oninput=e=>{it.nota=e.target.value};box.querySelector('#idel').onclick=()=>{T.items=T.items.filter(i=>i!==it);selId=null;draw();showSel()}}
+  const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return {x:q.x,y:q.y}};
+  svg.onpointerdown=e=>{const p=pt(e),g=e.target.closest('[data-k]');
+    if(tool){const it={id:uid(),t:tool,x:r1(cl(p.x,0,T.frente)),y:r1(cl(p.y,0,T.fondo)),nota:''};T.items.push(it);selId=it.id;tool=null;
+      d.querySelectorAll('.pi').forEach(b=>b.classList.remove('on'));draw();showSel();return}
+    if(!g){selId=null;draw();showSel();return}
+    if(g.dataset.k==='viv')drag={k:'viv',dx:p.x-T.viv.x,dy:p.y-T.viv.y};
+    else{const it=T.items.find(i=>i.id===g.dataset.id);if(!it)return;selId=it.id;drag={k:'it',it,dx:p.x-it.x,dy:p.y-it.y};showSel()}
+    svg.setPointerCapture(e.pointerId);e.preventDefault();draw()};
+  svg.onpointermove=e=>{if(!drag)return;const p=pt(e);
+    if(drag.k==='viv'){T.viv.x=r1(cl(p.x-drag.dx,0,T.frente-T.viv.w));T.viv.y=r1(cl(p.y-drag.dy,0,T.fondo-T.viv.h))}
+    else{drag.it.x=r1(cl(p.x-drag.dx,0,T.frente));drag.it.y=r1(cl(p.y-drag.dy,0,T.fondo))}draw()};
+  svg.onpointerup=svg.onpointercancel=()=>{drag=null};
+  d.querySelectorAll('.pi').forEach(b=>b.onclick=()=>{tool=tool===b.dataset.t?null:b.dataset.t;d.querySelectorAll('.pi').forEach(x=>x.classList.toggle('on',x.dataset.t===tool));hint()});
+  d.querySelector('#rot').onclick=()=>{const vv=T.viv;[vv.w,vv.h]=[vv.h,vv.w];f.elements.vw.value=vv.w;f.elements.vh.value=vv.h;vv.x=r1(cl(vv.x,0,T.frente-vv.w));vv.y=r1(cl(vv.y,0,T.fondo-vv.h));draw()};
+  f.oninput=e=>{const n=e.target.name;if(['frente','fondo','vw','vh'].includes(n)){const x=num1(e.target.value);if(!x)return;
+    if(n==='frente')T.frente=Math.min(x,200);if(n==='fondo')T.fondo=Math.min(x,200);if(n==='vw')T.viv.w=Math.min(x,30);if(n==='vh')T.viv.h=Math.min(x,30);draw()}};
+  const close=()=>{if(d.open)d.close()};
+  d.querySelector('#tx').onclick=close;
+  f.onsubmit=e=>{e.preventDefault();const el=f.elements;
+    ['desnivel','inunda','acceso','demoler','por','fecha','obs'].forEach(k=>T[k]=el[k].value.trim());T.distCalle=num1(el.distCalle.value);T.relevado=el.relevado.checked;
+    v.terreno=cleanTer(T);sync('upsert','viviendas',vRow(c,v));close();drawMap();render();toast('Relevamiento guardado')};
+  d.showModal();draw();
 }
 
 /* ---------- archivos ---------- */
@@ -413,15 +612,33 @@ document.addEventListener('click',async e=>{
     case 'datosB':{const b=byId(S.barrios,id);const v=await ask('Datos del barrio',[{k:'nombre',l:'Nombre',req:1},{k:'color',l:'Color',type:'color'},{k:'notas',l:'Notas',type:'textarea'}],b);if(v){Object.assign(b,v,{color:okColor(v.color)});sync('upsert','barrios',bRow(b));drawMap();render()}break}
     case 'delB':{const b=byId(S.barrios,id);const n=S.cons.filter(x=>x.barrioId===id).length;
       if(await ask('¿Borrar '+b.nombre+'?',[],{},'Borrar',n?`También se borran sus ${plural(n,'construcción','construcciones')} con todas las viviendas.`:'No tiene construcciones cargadas.')){S.barrios=S.barrios.filter(x=>x.id!==id);S.cons=S.cons.filter(x=>x.barrioId!==id);sync('remove','barrios',id);drawMap();render()}break}
-    case 'newC':{const v=await consForm('Nueva construcción',{barrioId:id||(S.barrios[0]||{}).id,fecha:today()});if(!v)break;const nc={id:uid(),...v,escuelas:[],equipo:[],viviendas:[]};S.cons.push(nc);sync('upsert','construcciones',cRow(nc));map.closePopup();tab='cons';sel=nc.id;drawMap();render();fitCons(nc);break}
-    case 'openC':map.closePopup();tab='cons';sel=id;drawMap();render();fitCons(byId(S.cons,id));break;
+    case 'newC':{const v=await consForm('Nueva construcción',{barrioId:id||(S.barrios[0]||{}).id,fecha:today()});if(!v)break;const nc={id:uid(),...v,escuelas:[],equipo:[],log:cleanLog({}),viviendas:[]};S.cons.push(nc);sync('upsert','construcciones',cRow(nc));map.closePopup();tab='cons';sel=nc.id;sub='viviendas';drawMap();render();fitCons(nc);break}
+    case 'openC':map.closePopup();tab='cons';sel=id;sub='resumen';drawMap();render();fitCons(byId(S.cons,id));break;
     case 'back':sel=null;drawMap();render();break;
+    case 'sub':sub=id;drawMap();render();$('#body').scrollTop=0;break;
+    case 'setAcopio':setMode('acopio','Hacé clic donde arrancan o descargan los camiones.',[{act:'cancel',t:'Cancelar'}]);map.getContainer().classList.add('crosshair');break;
+    case 'delAcopio':c.log.acopio=null;saveC(c);break;
+    case 'addK':case 'editK':{const k=a==='editK'?byId(c.log.camiones,id):null;
+      const v=await ask(k?'Editar camión':'Nuevo camión',[{k:'nombre',l:'Camión',req:1,hint:'Ej. Camión de pilotes'},{k:'color',l:'Color',type:'color'},{k:'notas',l:'Notas',type:'textarea',hint:'Horario, chofer, cantidad, lo que sirva'}],k||{color:['#1b998b','#e4572e','#5c6b73','#f2a541'][c.log.camiones.length%4]});
+      if(!v)break;if(k)Object.assign(k,{nombre:v.nombre,color:okColor(v.color),notas:v.notas});else c.log.camiones.push({id:uid(),nombre:v.nombre,color:okColor(v.color),notas:v.notas,orden:[],camino:[]});saveC(c);break}
+    case 'delK':{const k=byId(c.log.camiones,id);if(await ask('¿Borrar '+k.nombre+'?',[],{},'Borrar')){c.log.camiones=c.log.camiones.filter(x=>x!==k);saveC(c)}break}
+    case 'rutaK':{if(!c.viviendas.length){toast('Primero ubicá las viviendas');break}rutaK=id;const k=byId(c.log.camiones,id);drawMap();setMode('ruta',`Tocá las viviendas en el orden en que pasa ${esc(k.nombre)}.`,[{act:'cancel',t:'Listo',pri:1}]);break}
+    case 'caminoK':drawFor={kind:'camino',id};setMode('camino','Dibujá por dónde va el camión: clic en cada esquina y clic en el último punto para terminar.',[{act:'cancel',t:'Cancelar'}]);map.pm.enableDraw('Line');break;
+    case 'delCam':{const k=byId(c.log.camiones,id);k.camino=[];saveC(c);break}
+    case 'upS':case 'dnS':case 'rmS':{const [kid,ix]=id.split('|');const k=byId(c.log.camiones,kid);const i=+ix;if(!k)break;
+      if(a==='rmS')k.orden.splice(i,1);else{const j=a==='upS'?i-1:i+1;if(j<0||j>=k.orden.length)break;[k.orden[i],k.orden[j]]=[k.orden[j],k.orden[i]]}saveC(c);break}
+    case 'trabaP':setMode('trabaP','Hacé clic donde está el problema.',[{act:'cancel',t:'Cancelar'}]);map.getContainer().classList.add('crosshair');break;
+    case 'trabaT':drawFor={kind:'traba'};setMode('trabaT','Marcá el tramo: clic en cada punto y clic en el último para terminar.',[{act:'cancel',t:'Cancelar'}]);map.pm.enableDraw('Line');break;
+    case 'zoomT':{const t=byId(c.log.trabas,id);t.pts.length>1?map.fitBounds(L.latLngBounds(t.pts),{padding:[40,40]}):map.setView(t.pts[0],18);break}
+    case 'editT':{const t=byId(c.log.trabas,id);const v=await ask('Editar traba',[{k:'tipo',l:'Tipo',type:'select',opts:TRABAS.map(x=>({v:x,t:x}))},{k:'nota',l:'Detalle',type:'textarea'}],t);if(v){Object.assign(t,v);saveC(c)}break}
+    case 'delT':c.log.trabas=c.log.trabas.filter(x=>x.id!==id);saveC(c);break;
+    case 'relevar':openTerreno(c,byId(c.viviendas,id));break;
     case 'editC':{const v=await consForm('Editar construcción',c);if(v){Object.assign(c,v);sync('upsert','construcciones',cRow(c));drawMap();render()}break}
     case 'delC':if(await ask('¿Borrar esta construcción?',[],{},'Borrar',`Se borran también sus ${plural(c.viviendas.length,'vivienda','viviendas')}.`)){S.cons=S.cons.filter(x=>x.id!==c.id);sel=null;sync('remove','construcciones',c.id);drawMap();render()}break;
     case 'addV':setMode('viv','Hacé clic en el mapa donde va cada vivienda.',[{act:'cancel',t:'Listo'}]);map.getContainer().classList.add('crosshair');break;
     case 'zoomV':{const v=byId(c.viviendas,id);map.setView([v.lat,v.lng],19);break}
     case 'editV':{const v=byId(c.viviendas,id);const r=await vivForm('Editar vivienda',v,c);if(r){Object.assign(v,r);sync('upsert','viviendas',vRow(c,v));drawMap();render()}break}
-    case 'delV':{const v=byId(c.viviendas,id);if(await ask('¿Borrar la vivienda de '+v.jefe+'?',[],{},'Borrar')){c.viviendas=c.viviendas.filter(x=>x.id!==id);sync('remove','viviendas',id);drawMap();render()}break}
+    case 'delV':{const v=byId(c.viviendas,id);if(await ask('¿Borrar la vivienda de '+v.jefe+'?',[],{},'Borrar')){c.viviendas=c.viviendas.filter(x=>x.id!==id);c.log.camiones.forEach(k=>{k.orden=k.orden.filter(x=>x!==id)});sync('remove','viviendas',id);sync('upsert','construcciones',cRow(c));drawMap();render()}break}
     case 'addE':{const v=await ask('Nueva escuela',[{k:'nombre',l:'Nombre',req:1,hint:'Ej. Escuela naranja'},{k:'color',l:'Color',type:'color'}],{color:ESC_COLORS[c.escuelas.length%ESC_COLORS.length]});
       if(v){c.escuelas.push({id:uid(),nombre:v.nombre,color:okColor(v.color)});sync('upsert','construcciones',cRow(c));drawMap();render()}break}
     case 'editE':{const e=byId(c.escuelas,id);const v=await ask('Editar escuela',[{k:'nombre',l:'Nombre',req:1},{k:'color',l:'Color',type:'color'}],e);

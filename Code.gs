@@ -11,8 +11,8 @@ const CLAVE = 'cambiame';
 
 const TABLES = {
   barrios: ['id', 'nombre', 'color', 'notas', 'coords'],
-  construcciones: ['id', 'barrioId', 'fecha', 'nombre', 'notas', 'escuelas', 'equipo'],
-  viviendas: ['id', 'consId', 'jefe', 'adultos', 'menores', 'detalle', 'lat', 'lng', 'modalidad', 'modNombre', 'escuelaId', 'jcs']
+  construcciones: ['id', 'barrioId', 'fecha', 'nombre', 'notas', 'escuelas', 'equipo', 'logistica'],
+  viviendas: ['id', 'consId', 'jefe', 'adultos', 'menores', 'detalle', 'lat', 'lng', 'modalidad', 'modNombre', 'escuelaId', 'jcs', 'cuads', 'terreno']
 };
 
 function doGet(e) {
@@ -102,7 +102,8 @@ function upsert_(name, obj) {
   if (!cols) throw new Error('Tabla inválida');
   if (!obj || !obj.id) throw new Error('Falta el id');
   const sh = sheet_(name);
-  const row = cols.map(k => (obj[k] === null || obj[k] === undefined) ? '' : String(obj[k]).slice(0, 45000));
+  const row = cols.map(k => (obj[k] === null || obj[k] === undefined) ? '' : String(obj[k]));
+  if (row.some(x => x.length > 49000)) throw new Error('Hay un dato demasiado largo para guardar (por ejemplo un camino con muchísimos puntos)');
   const ids = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 1).getDisplayValues().map(r => r[0]);
   const i = ids.indexOf(String(obj.id));
   const r = i > 0 ? i + 1 : sh.getLastRow() + 1;
