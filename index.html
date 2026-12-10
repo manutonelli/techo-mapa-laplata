@@ -100,6 +100,7 @@ h4{margin:14px 0 6px;font:600 14px var(--tf);color:var(--mute)}
 .num.ok{box-shadow:0 0 0 3px var(--ver),0 1px 4px rgba(0,0,0,.4)}
 .acopio{display:block;background:var(--ink);color:#fff;font:600 13px var(--tf);padding:4px 8px;border-radius:8px;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .det{display:block;width:20px;height:20px;background:var(--c);border:3px solid #fff;border-radius:5px;transform:rotate(45deg);box-shadow:0 1px 5px rgba(0,0,0,.35);flex:none;margin:2px}
+.filt{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;margin:8px 0 4px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
 .chip{font:600 13.5px var(--tf);border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:5px 12px;min-height:36px;cursor:pointer}
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -329,7 +330,9 @@ const sat=esri('World_Imagery',{attribution:'Imágenes © Esri'});
 const satCalles=L.layerGroup([esri('World_Imagery',{attribution:'Imágenes © Esri'}),esri('Reference/World_Transportation'),esri('Reference/World_Boundaries_and_Places')]);
 L.control.layers({'Calles':calles,'Satélite':sat,'Satélite con calles':satCalles},null,{position:'topright',collapsed:matchMedia('(max-width:760px)').matches}).addTo(map);
 const gB=L.layerGroup().addTo(map),gL=L.layerGroup().addTo(map),gV=L.layerGroup().addTo(map);
-let sub='resumen',rutaK=null,drawFor=null,detFilter='todas';
+let sub='resumen',rutaK=null,drawFor=null,detFilter='todas',detB='',detQ='';
+const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const detMatch=d=>(detFilter==='todas'||detEstado(d)===detFilter)&&(!detB||(detB==='-'?!byId(S.barrios,d.barrioId):d.barrioId===detB))&&(!detQ||norm(d.jefe).includes(norm(detQ)));
 let bLayers={};
 map.pm.setLang('es');
 map.pm.setGlobalOptions({allowSelfIntersection:false,snappable:true,templineStyle:{color:'#0092dd'},hintlineStyle:{color:'#0092dd',dashArray:'5,5'},pathOptions:{color:'#0092dd'}});
@@ -357,7 +360,7 @@ function drawMap(){
     bLayers[b.id]=p;
   });
   if(tab==='det'){S.dets.forEach(d=>{const st=detEstado(d);
-      if(detFilter!=='todas'&&st!==detFilter)return;
+      if(!detMatch(d))return;
       const m=L.marker([d.lat,d.lng],{draggable:!mode,icon:L.divIcon({className:'',html:`<span class="det" style="--c:${DETHEX[st]}"></span>`,iconSize:[24,24],iconAnchor:[12,12],popupAnchor:[0,-10]})});
       m.bindPopup(`<b>${esc(d.jefe)}</b><br>${esc(d.direccion)}${d.telefono?'<br>Tel: '+esc(d.telefono):''}<br><span class="meta">${st}</span><br><button class="btn sm" data-act="editD" data-id="${esc(d.id)}">Editar</button>`);
       m.on('dragend',()=>{const ll=m.getLatLng();d.lat=ll.lat;d.lng=ll.lng;sync('upsert','detecciones',dRow(d))});
@@ -510,7 +513,7 @@ function detHtml(){
   const D=S.dets,cnt=st=>D.filter(d=>detEstado(d)===st).length;
   const k=(b,t,col,dk)=>`<div class="house${dk?' dk':''}" style="--c:${col}"><b>${b}</b><span>${t}</span></div>`;
   const ests=['todas','Sin visitar','1ª visita','2ª visita','Asignada','No asignada'];
-  const list=D.filter(d=>detFilter==='todas'||detEstado(d)===detFilter);
+  const list=D.filter(detMatch);
   const groups=[...S.barrios.map(b=>({b,ds:list.filter(d=>d.barrioId===b.id)})),{b:{id:'',nombre:'Sin barrio',color:'#8a99a8'},ds:list.filter(d=>!byId(S.barrios,d.barrioId))}].filter(g=>g.ds.length);
   const card=d=>{const st=detEstado(d),c=byId(S.cons,d.consId),vv=detVivienda(d);
     const vis=(n,f)=>d[f]?`<span class="tag" style="--c:var(--azul)">${n} visita ${fmtDate(d[f]).slice(0,5)}</span>`:`<button class="btn sm" data-act="vis${n[0]}" data-id="${esc(d.id)}">Marcar ${n} visita</button>`;
@@ -519,7 +522,9 @@ function detHtml(){
     <div class="acts">${vv?`<span class="tag" style="--c:var(--roj)">Asignada · ${esc(c.nombre||ccName(c))}</span>`:st==='No asignada'?`<span class="tag" style="--c:var(--ink)">No asignada${d.motivo?' · '+esc(d.motivo):''}</span>`:vis('1ª','visita1')+vis('2ª','visita2')}</div>
     <div class="acts"><button class="btn sm" data-act="zoomD" data-id="${esc(d.id)}">Ver</button><button class="btn sm" data-act="editD" data-id="${esc(d.id)}">Editar</button>${vv?`<button class="btn sm pri" data-act="openC" data-id="${esc(c.id)}">Ver construcción</button><button class="btn sm" data-act="unasD" data-id="${esc(d.id)}">Quitar asignación</button>`:st==='No asignada'?`<button class="btn sm" data-act="reD" data-id="${esc(d.id)}">Deshacer no asignar</button>`:`<button class="btn sm pri" data-act="asigD" data-id="${esc(d.id)}">Asignar a construcción</button><button class="btn sm" data-act="noD" data-id="${esc(d.id)}">No asignar</button>`}<button class="btn sm danger" data-act="delD" data-id="${esc(d.id)}">Borrar</button></div></li>`};
   return `<div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr))">${k(D.length,'detectadas','var(--ros)')}${k(D.filter(d=>d.visita1).length,'con 1ª visita','var(--ama)',1)}${k(D.filter(d=>d.visita2).length,'con 2ª visita','var(--pri)')}${k(cnt('Asignada'),'asignadas','var(--roj)')}</div>
+  <div class="filt"><input id="detq" type="search" placeholder="Buscar jefa/e de familia" value="${esc(detQ)}" aria-label="Buscar por nombre de jefa o jefe de familia"><select id="detb" aria-label="Filtrar por barrio"><option value="">Todos los barrios</option>${S.barrios.map(b=>`<option value="${esc(b.id)}"${detB===b.id?' selected':''}>${esc(b.nombre)}</option>`).join('')}<option value="-"${detB==='-'?' selected':''}>Sin barrio</option></select></div>
   <div class="chips">${ests.map(e=>`<button class="chip${detFilter===e?' on':''}" data-act="detF" data-id="${e}">${e==='todas'?'Todas':e}${e==='todas'?'':' · '+cnt(e)}</button>`).join('')}</div>
+  ${(detQ||detB)&&D.length?`<p class="meta">${plural(list.length,'resultado','resultados')} · <button class="back" style="min-height:0;font-size:14px" data-act="detClear">Limpiar filtros</button></p>`:''}
   ${D.length?(groups.length?groups.map(g=>`<div class="sech"><h3><span class="dot" style="background:${okColor(g.b.color)}"></span>${esc(g.b.nombre)}</h3><span class="meta">${g.ds.length}</span></div><ul class="list">${g.ds.map(card).join('')}</ul>`).join(''):'<div class="empty">Ninguna vivienda con ese estado.</div>')
    :'<div class="empty"><b>Todavía no hay viviendas detectadas.</b><br>Tocá “Marcar vivienda” y después el lugar en el mapa. Cargás jefa/e de familia, teléfono, dirección y las visitas. Cuando se confirma que se construye, la asignás a una construcción.</div>'}`;
 }
@@ -723,6 +728,7 @@ document.addEventListener('click',async e=>{
   switch(a){
     case 'tab':tab=id;if(id!=='cons')sel=null;drawMap();render();break;
     case 'detF':detFilter=id;drawMap();render();break;
+    case 'detClear':detQ='';detB='';detFilter='todas';drawMap();render();break;
     case 'newD':setMode('det','Tocá el mapa donde está la vivienda.',[{act:'cancel',t:'Listo',pri:1}]);map.getContainer().classList.add('crosshair');break;
     case 'zoomD':{const d=byId(S.dets,id);map.setView([d.lat,d.lng],19);break}
     case 'editD':{const d=byId(S.dets,id);map.closePopup();const v=await detForm('Editar vivienda detectada',d);if(v){Object.assign(d,v);sync('upsert','detecciones',dRow(d));drawMap();render()}break}
@@ -797,7 +803,9 @@ document.addEventListener('click',async e=>{
     case 'reload':GAS?reload():toast('Modo local: los datos están solo en este navegador');break;
   }
 },true);
-setSheet('half');drawMap();render();fitAll();
+setSheet('half');document.addEventListener('input',e=>{if(e.target.id!=='detq')return;detQ=e.target.value;const pos=e.target.selectionStart;render();drawMap();const el=$('#detq');if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(x){}}});
+document.addEventListener('change',e=>{if(e.target.id!=='detb')return;detB=e.target.value;render();drawMap()});
+drawMap();render();fitAll();
 if(GAS){status('Cargando datos…');$('#body').innerHTML='<div class="empty">Cargando datos de la planilla…</div>';reload(true);setInterval(()=>{if(!document.hidden&&clave&&!$('#dlg').open)reload()},45000)}
 else status('Modo local (solo este navegador)');
 }
