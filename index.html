@@ -602,7 +602,7 @@ function barriosHtml(){
   const sinB=S.pois.filter(q=>!byId(S.barrios,q.barrioId));
   return `<div class="bar"><button class="btn pri" data-act="newB">+ Dibujar barrio</button><button class="btn" data-act="impB">Importar KML</button></div>`+
     (S.barrios.length?`<ul class="list">${items}</ul>${sinB.length?'<div class="sech"><h3>Puntos fuera de los barrios</h3></div>'+poiList(''):''}`:`<div class="empty"><b>Todavía no hay barrios.</b><br>Tocá “Dibujar barrio” y marcá el contorno en el mapa haciendo clic en cada esquina; cerrá el polígono volviendo al primer punto. Si ya lo tenés en Google My Maps, exportalo como .kml e importalo.</div>`)+
-    (GAS?`<p class="note">Todo se guarda en la planilla de Google de la sede. Lo que cargue otra persona aparece al tocar “Actualizar” o solo, cada menos de un minuto.</p>`:`<p class="note">Modo local: los datos se guardan solo en este navegador. Descargá un respaldo seguido desde “Datos y respaldo”.</p>`);
+    (GAS?`<p class="note">Todo se guarda en la planilla de Google de la sede. Lo que cargue otra persona aparece solo cada 20 segundos, o al tocar “Actualizar”.</p>`:`<p class="note">Modo local: los datos se guardan solo en este navegador. Descargá un respaldo seguido desde “Datos y respaldo”.</p>`);
 }
 function consHtml(){
   const cs=[...S.cons].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
@@ -956,7 +956,9 @@ document.addEventListener('change',e=>{if(e.target.id!=='detb')return;detB=e.tar
   rz.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();setW($('#sheet').offsetWidth+(e.key==='ArrowRight'?40:-40),1);setTimeout(()=>{if(map.invalidateSize)map.invalidateSize()},50)});
   rz.addEventListener('dblclick',()=>{setW(460,1);setTimeout(()=>{if(map.invalidateSize)map.invalidateSize()},50)});}
 drawMap();render();fitAll();
-if(GAS){status('Cargando datos…');$('#body').innerHTML='<div class="empty">Cargando datos de la planilla…</div>';reload(true);setInterval(()=>{if(!document.hidden&&clave&&!$('#dlg').open)reload()},45000)}
+if(GAS){status('Cargando datos…');$('#body').innerHTML='<div class="empty">Cargando datos de la planilla…</div>';reload(true);const idle=()=>!document.hidden&&clave&&!$('#dlg').open&&!$('#ter').open&&!mode;
+  setInterval(()=>{if(idle())reload()},20000);
+  document.addEventListener('visibilitychange',()=>{if(idle())reload()});addEventListener('online',()=>{if(idle())reload()})}
 else status('Modo local (solo este navegador)');
 }
 </script>
