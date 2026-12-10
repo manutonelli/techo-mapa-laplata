@@ -324,10 +324,10 @@ let tab='barrios',sel=null,mode=null,editLayer=null;
 
 /* ---------- mapa ---------- */
 const map=L.map('map').setView([-34.9214,-57.9545],13);
-const calles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+const calles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
 const esri=(svc,o)=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/'+svc+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,...o});
 const sat=esri('World_Imagery',{attribution:'Imágenes © Esri'});
-const satCalles=L.layerGroup([esri('World_Imagery',{attribution:'Imágenes © Esri'}),esri('Reference/World_Transportation'),esri('Reference/World_Boundaries_and_Places')]);
+const satCalles=L.layerGroup([esri('World_Imagery',{attribution:'Imágenes © Esri'}),esri('Reference/World_Transportation'),esri('Reference/World_Boundaries_and_Places')]).addTo(map);
 L.control.layers({'Calles':calles,'Satélite':sat,'Satélite con calles':satCalles},null,{position:'topright',collapsed:matchMedia('(max-width:760px)').matches}).addTo(map);
 const gB=L.layerGroup().addTo(map),gL=L.layerGroup().addTo(map),gV=L.layerGroup().addTo(map);
 let sub='resumen',rutaK=null,drawFor=null,detFilter='todas',detB='',detQ='';
