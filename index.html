@@ -8,51 +8,66 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#0092dd">
 <style>
-/* VOICE: herramienta de la sede, cálida y con energía de voluntariado (manual de marca TECHO 2024).
-   IDEA: las piezas gráficas de TECHO: tramas de casa-flecha, colores vibrantes y frases escritas a mano.
-   PICTURE: el mapa del barrio es protagonista; en el celular ocupa toda la pantalla y el panel se desliza.
-   COLOUR/TYPE: celeste #0092DD + azul #005ca9, acentos amarillo, verde, rosa, violeta y rojo; Fredoka (títulos), Montserrat (texto), Permanent Marker (detalles a mano).
-   LAYOUT: compu: panel a la izquierda con encabezado de tramas; celular: mapa completo + hoja deslizable. */
-:root{color-scheme:light;--bg:#fff;--panel:#f2f8fd;--ink:#1d1d1b;--mute:#5c6670;--line:#e1e8ee;--pri:#0092dd;--azul:#005ca9;--ama:#fdc533;--ver:#2fac66;--roj:#e94362;--ros:#f088b6;--vio:#954b97;--warn:#d62f50;--pri-ink:#fff;--sh:46dvh;--tf:"Fredoka",system-ui,sans-serif;--mk:"Permanent Marker","Fredoka",cursive}
+/* VOICE: herramienta de la sede, clara y tranquila (manual de marca TECHO 2024).
+   IDEA: ordenado como un cuaderno de obra: menú de íconos, secciones que se abren de a una y "qué falta hacer" arriba.
+   PICTURE: el mapa es protagonista; en el celular ocupa toda la pantalla, el panel se desliza y el menú queda abajo.
+   COLOUR/TYPE: celeste #0092DD en el menú y acciones; fondos claros y tintes suaves (rosa pendiente, verde listo, amarillo ojo); Fredoka (títulos), Montserrat (texto).
+   LAYOUT: compu: barra de íconos | panel | mapa; celular: mapa completo + hoja deslizable + barra inferior. */
+:root{color-scheme:light;--bg:#fff;--panel:#f6f9fb;--ink:#1d1d1b;--mute:#5c6670;--line:#e1e8ee;--pri:#0092dd;--azul:#005ca9;--ama:#fdc533;--ver:#2fac66;--roj:#e94362;--ros:#f088b6;--vio:#954b97;--warn:#d62f50;--pri-ink:#fff;--sh:46dvh;--tf:"Fredoka",system-ui,sans-serif;--mk:"Permanent Marker","Fredoka",cursive}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Montserrat",system-ui,sans-serif;overflow:hidden}
-.app{height:100dvh;display:grid;grid-template-columns:minmax(0,var(--pw,460px)) minmax(0,1fr);transition:grid-template-columns .25s ease}
+.app{height:100dvh;display:grid;grid-template-columns:76px minmax(0,var(--pw,420px)) minmax(0,1fr);transition:grid-template-columns .25s ease}
 .app.rs{transition:none}
 aside{container:panel/inline-size}
 #resz{position:absolute;top:0;bottom:0;right:-5px;width:10px;cursor:col-resize;z-index:5;touch-action:none}
 #resz::after{content:"";position:absolute;top:50%;left:3px;width:5px;height:56px;margin-top:-28px;border-radius:3px;background:rgba(0,92,169,.35)}
 #resz:hover::after,.app.rs #resz::after{background:var(--pri)}
-.pc .app{grid-template-columns:0px minmax(0,1fr)}
+.pc .app{grid-template-columns:76px 0px minmax(0,1fr)}
 .pc aside{visibility:hidden;overflow:hidden}
-#ptog{position:absolute;left:0;top:96px;z-index:1002;width:30px;height:64px;border:0;border-radius:0 14px 14px 0;background:var(--pri);color:#fff;font:700 26px/1 var(--tf);cursor:pointer;box-shadow:3px 0 12px rgba(0,40,80,.25);display:grid;place-items:center;padding:0 0 4px}
+#ptog{position:absolute;left:0;top:20px;z-index:1002;width:30px;height:64px;border:0;border-radius:0 14px 14px 0;background:var(--pri);color:#fff;font:700 26px/1 var(--tf);cursor:pointer;box-shadow:3px 0 12px rgba(0,40,80,.25);display:grid;place-items:center;padding:0 0 4px}
 #ptog:hover{background:var(--azul)}
 .pc #ptog span{display:inline-block;transform:scaleX(-1)}
 aside{background:var(--panel);display:flex;flex-direction:column;min-height:0;box-shadow:4px 0 24px rgba(0,40,80,.12);z-index:1001;position:relative}
 .grab{display:none}
-.hero{position:relative;color:#fff;background:linear-gradient(90deg,var(--pri) 40%,rgba(0,146,221,.35) 75%,rgba(0,146,221,0)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92'%3E%3Crect width='92' height='92' fill='%23005ca9'/%3E%3Cg fill='%230092dd'%3E%3Cpath transform='translate(10 10) rotate(-30 13 13)' d='M13 0 26 13 20 13 20 26 6 26 6 13 0 13Z'/%3E%3Cpath transform='translate(56 56) rotate(-30 13 13)' d='M13 0 26 13 20 13 20 26 6 26 6 13 0 13Z'/%3E%3Cpath transform='translate(56 10) rotate(-30 13 13)' d='M13 0 26 13 20 13 20 26 6 26 6 13 0 13Z' opacity='.55'/%3E%3Cpath transform='translate(10 56) rotate(-30 13 13)' d='M13 0 26 13 20 13 20 26 6 26 6 13 0 13Z' opacity='.55'/%3E%3C/g%3E%3C/svg%3E") var(--azul);padding:16px 20px 18px;flex:none}
-.brandrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:8px;font:700 21px/1 var(--tf);margin-right:auto}
-.brand small{display:block;font:600 11.5px/1.3 "Montserrat",sans-serif;opacity:.9;margin-top:3px}
-.hbtn{font:600 13px var(--tf);border:0;border-radius:99px;background:rgba(255,255,255,.2);color:#fff;padding:8px 13px;min-height:36px;cursor:pointer;list-style:none}
-.hbtn::-webkit-details-marker{display:none}
-summary.hbtn{display:inline-flex;align-items:center}
-.hmk{font:30px/1 var(--mk);color:var(--ama);transform:rotate(-3deg);transform-origin:left;margin-top:16px;display:inline-block}
-.ht{font:600 27px/1.05 var(--tf);margin-top:6px;text-wrap:balance}
-.hs{font-weight:600;font-size:13px;opacity:.95;margin-top:3px}
+#rail{background:var(--pri);display:flex;flex-direction:column;align-items:center;padding:14px 0 12px;gap:6px;z-index:1003}
+.rlogo{margin-bottom:12px}
+.rtabs,.rbot{display:flex;flex-direction:column;gap:6px;align-items:center}.rbot{margin-top:auto}
+#rail .rtabs>button,#rail .rbot>button,#rail summary{width:62px;border:0;background:none;color:#fff;opacity:.82;border-radius:14px;padding:9px 0 7px;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 11px/1.1 "Montserrat",sans-serif;cursor:pointer;list-style:none}
+#rail summary::-webkit-details-marker{display:none}
+#rail .rtabs>button:hover,#rail .rbot>button:hover,#rail summary:hover{opacity:1;background:rgba(255,255,255,.12)}
+#rail [aria-selected=true]{opacity:1;background:rgba(255,255,255,.24)}
 .menu{position:relative}
-.menu div{position:absolute;right:0;top:calc(100% + 6px);background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:6px;width:290px;z-index:2000}
+.menu div{position:absolute;left:calc(100% + 10px);bottom:0;background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:6px;width:290px;z-index:2000}
+.head{padding:20px 22px 6px;flex:none}
+.crumb{background:none;border:0;padding:0;color:var(--pri);font:600 13.5px "Montserrat",sans-serif;cursor:pointer;min-height:24px}
+.ht{font:600 26px/1.1 var(--tf);margin-top:4px;text-wrap:balance}
+.hs{color:var(--mute);font-size:14px;font-weight:500;margin-top:3px}
+.stl{font-size:11.5px;color:#8a96a2;font-weight:600;margin-top:6px}
+.prog{height:8px;background:#e6eef4;border-radius:99px;margin:14px 0 4px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ama);border-radius:99px}
+.pct{font-size:12.5px;font-weight:700;color:var(--mute)}
+.tasks h4{font:600 12.5px "Montserrat",sans-serif;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);margin:16px 0 8px}
+.task{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;background:#fff6f7;margin-bottom:7px;width:100%;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.task .ck{width:22px;height:22px;border-radius:6px;border:2px solid var(--roj);flex:none;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700}
+.task b{font-weight:600;font-size:14.5px;display:block}.task small{display:block;font-size:12.5px;color:var(--mute)}
+.task .go{margin-left:auto;font-weight:700;font-size:13px;color:var(--pri);white-space:nowrap}
+.task.ok{background:#f2faf5;padding:8px 14px}.task.ok .ck{border-color:var(--ver);background:var(--ver)}.task.ok b{color:var(--mute)}
+.task.warn{background:#fff9e8;cursor:default}.task.warn .ck{border-color:var(--ama);background:var(--ama);color:var(--ink)}
+.acc{background:#fff;border-radius:14px;margin-top:8px;box-shadow:0 1px 3px rgba(0,40,80,.07)}
+.ah{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:15px 16px;font:600 16px var(--tf);color:var(--ink);cursor:pointer;text-align:left;min-height:52px}
+.ah .ar{color:var(--pri);font-size:13px;width:12px;transition:transform .15s}.acc.open .ah .ar{transform:rotate(90deg)}
+.ah .c{margin-left:auto;font:600 13px "Montserrat",sans-serif;color:var(--mute)}
+.ab{border-top:1px solid #eef2f5;padding:12px 14px 16px}
+.ab .sech:first-child{margin-top:0}
+.ab .card{box-shadow:none;border:1.5px solid #edf1f4}.ab .sech h3{font-size:17px}.ab .sech{margin:18px 0 8px}.ab .ppl li,.ab .roles li{box-shadow:none;border:1.5px solid #edf1f4}
 .menu div button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:600 14px "Montserrat",sans-serif;padding:10px 12px;border-radius:10px;cursor:pointer}
 .menu div button:hover{background:var(--panel)}
 .menu div small{display:block;color:var(--mute);font-size:12.5px;font-weight:500}
-.tabs{display:flex;background:#fff;padding:0 14px;flex:none}
-.tabs{overflow-x:auto;scrollbar-width:none}
-.tabs button,.subtabs button{flex:1 0 auto;border:0;background:none;font:600 15px var(--tf);color:var(--mute);padding:12px 6px 9px;border-bottom:5px solid transparent;cursor:pointer;min-height:46px}
-.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--pri)}
-#body{overflow:auto;padding:16px 18px 40px;flex:1}
+.subtabs button{flex:1 0 auto;border:0;background:none;font:600 15px var(--tf);color:var(--mute);padding:12px 6px 9px;border-bottom:5px solid transparent;cursor:pointer;min-height:46px}
+#body{overflow:auto;padding:12px 22px 40px;flex:1}
 #mapwrap{position:relative;min-height:0}
 #map{position:absolute;inset:0;background:#e9ede6}
 .btn{font:600 15px var(--tf);border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:8px 16px;min-height:44px;cursor:pointer}
@@ -66,7 +81,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .bar .pri{flex:1}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.card{background:#fff;border:0;border-radius:18px;padding:12px 14px;box-shadow:0 1px 0 rgba(0,40,80,.06),0 2px 10px rgba(0,40,80,.05)}
+.card{background:#fff;border:0;border-radius:14px;padding:12px 14px;box-shadow:0 1px 0 rgba(0,40,80,.06),0 2px 10px rgba(0,40,80,.05)}
 .row{display:flex;gap:10px;align-items:center;width:100%;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .row b{display:block;font:600 17px/1.2 var(--tf)}
 .row small,.meta{color:var(--mute);font-size:13px;font-weight:500}
@@ -81,11 +96,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .subtabs button[aria-selected=true]{color:var(--ink);border-color:var(--c)}
 .subtabs [data-id=resumen]{--c:var(--pri)}.subtabs [data-id=viviendas]{--c:var(--ama)}.subtabs [data-id=equipo]{--c:var(--ros)}.subtabs [data-id=logistica]{--c:var(--ver)}.subtabs [data-id=terreno]{--c:var(--vio)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 8px}
-.stats .house{background:var(--c,var(--pri));color:#fff;clip-path:polygon(50% 0,100% 30%,100% 100%,0 100%,0 30%);padding:40px 8px 12px;text-align:center;min-height:126px;display:flex;flex-direction:column;align-items:center}
+.stats .house{background:#fff;color:var(--ink);border-radius:14px;padding:12px 12px 10px;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(0,40,80,.07);border-top:4px solid var(--c,var(--pri))}
 .stats .house.dk{color:var(--ink)}
-.stats b{display:block;font:700 32px/1 var(--tf)}
-.stats span{font-size:12px;font-weight:700;line-height:1.3;margin-top:3px}
-.stats small{font-size:11px;font-weight:600;opacity:.92;display:block}
+.stats b{display:block;font:600 26px/1 var(--tf)}
+.stats span{font-size:12.5px;font-weight:600;line-height:1.3;margin-top:4px;color:var(--mute)}
+.stats small{font-size:11.5px;font-weight:500;color:var(--mute);display:block}
 .viv{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
 .viv li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px}
 .viv li b{font:600 16px var(--tf)}
@@ -120,7 +135,7 @@ h4{margin:14px 0 6px;font:600 14px var(--tf);color:var(--mute)}
 .filt{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;margin:8px 0 4px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
 .chip{font:600 13.5px var(--tf);border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:5px 12px;min-height:36px;cursor:pointer}
-.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
 .sech h3 .dot{align-self:center}
 .tag{display:inline-block;font:600 12px var(--tf);padding:2px 9px;border-radius:99px;color:#fff;background:var(--c);vertical-align:2px}
 #fabs{position:absolute;right:16px;bottom:24px;z-index:1000;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
@@ -193,19 +208,19 @@ dialog.big{width:min(1100px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
   #mapwrap{position:fixed;inset:0}
   #ptog,#resz{display:none}
   .pc aside{visibility:visible}
-  aside{position:fixed;left:0;right:0;bottom:0;height:var(--sh);border-radius:24px 24px 0 0;overflow:hidden;box-shadow:0 -10px 30px rgba(0,40,80,.22);transition:height .25s ease}
+  aside{position:fixed;left:0;right:0;bottom:64px;height:var(--sh);border-radius:24px 24px 0 0;overflow:hidden;box-shadow:0 -10px 30px rgba(0,40,80,.22);transition:height .25s ease}
   aside.drag{transition:none}
   .grab{display:block;position:absolute;left:0;right:0;top:0;height:22px;z-index:3;cursor:grab;touch-action:none}
-  .grab span{display:block;width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.85);margin:8px auto 0}
-  .hero{padding:20px 16px 12px;touch-action:none}
-  .brand{font-size:18px}.brand small{display:none}
-  .hmk{font-size:22px;margin-top:8px}.ht{font-size:22px}.hs{font-size:12px}
-  .hbtn{padding:7px 11px;font-size:12.5px}
-  #body{padding:14px 14px 30px}
+  .grab span{display:block;width:44px;height:5px;border-radius:3px;background:#c6d2dc;margin:8px auto 0}
+  #rail{position:fixed;left:0;right:0;bottom:0;height:64px;flex-direction:row;justify-content:space-around;padding:4px 6px calc(4px + env(safe-area-inset-bottom));gap:0;box-shadow:0 -4px 16px rgba(0,40,80,.15)}
+  .rlogo{display:none}.rtabs,.rbot{flex-direction:row;gap:2px;margin:0}.rbot{margin-left:0}
+  #rail .rtabs>button,#rail .rbot>button,#rail summary{width:64px;padding:6px 0 4px}
+  .menu div{position:fixed;left:12px;right:12px;bottom:76px;top:auto;width:auto}
+  .head{padding:22px 16px 6px;touch-action:none}.ht{font-size:21px}.hs{font-size:13px}.stl{display:none}
+  #body{padding:8px 14px 30px}
   .subtabs{margin:4px -14px 12px}
-  #fabs{position:fixed;right:12px;bottom:calc(var(--sh) + 12px);left:12px;transition:bottom .25s ease}
+  #fabs{position:fixed;right:12px;bottom:calc(var(--sh) + 76px);left:12px;transition:bottom .25s ease}
   #fabs .btn{min-height:48px;padding:10px 16px;font-size:15px}
-  .menu div{position:fixed;left:12px;right:12px;top:auto;width:auto}
   .leaflet-top{top:0}
   dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
   dialog.big{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
@@ -215,27 +230,28 @@ dialog.big{width:min(1100px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
 </head>
 <body>
 <main class="app">
+  <nav id="rail" aria-label="Secciones">
+    <div class="rlogo" title="TECHO La Plata"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 38 21 30 21 30 37 10 37 10 21 2 21Z" fill="#fff"/><path d="M20 13 27 20 23 20 23 30 17 30 17 20 13 20Z" fill="#0092dd"/></svg></div>
+    <div role="tablist" class="rtabs">
+      <button role="tab" id="t-barrios" data-act="tab" data-id="barrios"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8 12 3l8 5-2 11H6Z"/></svg><span>Barrios</span></button>
+      <button role="tab" id="t-det" data-act="tab" data-id="det"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Detección</span></button>
+      <button role="tab" id="t-cons" data-act="tab" data-id="cons"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Construir</span></button>
+    </div>
+    <div class="rbot">
+      <button data-act="reload" title="Traer lo último que cargaron otras personas"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Actualizar</span></button>
+      <details class="menu" id="menu"><summary title="Respaldos e importar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg><span>Datos</span></summary>
+        <div>
+          <button data-act="dlJson">Descargar respaldo<small>Archivo .json con todo lo cargado</small></button>
+          <button data-act="upJson">Cargar respaldo<small>Suma un .json a lo que ya tenés</small></button>
+          <button data-act="dlKml">Exportar para Google My Maps<small>Archivo .kml con barrios y viviendas</small></button>
+          <button data-act="impB">Importar barrios<small>.kml de My Maps o .geojson</small></button>
+        </div>
+      </details>
+    </div>
+  </nav>
   <aside id="sheet"><div id="resz" role="separator" aria-orientation="vertical" aria-label="Arrastrá para cambiar el ancho del panel" tabindex="0"></div>
     <div class="grab" id="grab" aria-hidden="true"><span></span></div>
-    <div class="hero" id="hero">
-      <div class="brandrow"><div class="brand"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 38 21 30 21 30 37 10 37 10 21 2 21Z" fill="#fff"/><path d="M20 13 27 20 23 20 23 30 17 30 17 20 13 20Z" fill="#0092dd"/></svg><div>TECHO La Plata<small><span id="st">Cargando…</span></small></div></div>
-        <button class="hbtn" data-act="reload">Actualizar</button>
-        <details class="menu" id="menu"><summary class="hbtn">Datos</summary>
-          <div>
-            <button data-act="dlJson">Descargar respaldo<small>Archivo .json con todo lo cargado</small></button>
-            <button data-act="upJson">Cargar respaldo<small>Suma un .json a lo que ya tenés</small></button>
-            <button data-act="dlKml">Exportar para Google My Maps<small>Archivo .kml con barrios y viviendas</small></button>
-            <button data-act="impB">Importar barrios<small>.kml de My Maps o .geojson</small></button>
-          </div>
-        </details>
-      </div>
-      <div id="htitle"></div>
-    </div>
-    <div class="tabs" role="tablist">
-      <button role="tab" id="t-barrios" data-act="tab" data-id="barrios">Barrios</button>
-      <button role="tab" id="t-det" data-act="tab" data-id="det">Detección</button>
-      <button role="tab" id="t-cons" data-act="tab" data-id="cons">Construcciones</button>
-    </div>
+    <div class="head" id="hero"><div id="htitle"></div><div class="stl"><span id="st">Cargando…</span></div></div>
     <div id="body"></div>
   </aside>
   <div id="mapwrap"><div id="map"></div><button id="ptog" type="button" aria-label="Contraer el panel" title="Contraer el panel"><span>‹</span></button><div id="modebar" hidden></div><div id="fabs"></div></div>
@@ -376,7 +392,7 @@ const sat=esri('World_Imagery',{attribution:'Imágenes © Esri'});
 const satCalles=L.layerGroup([esri('World_Imagery',{attribution:'Imágenes © Esri'}),esri('Reference/World_Transportation'),esri('Reference/World_Boundaries_and_Places')]).addTo(map);
 L.control.layers({'Calles':calles,'Satélite':sat,'Satélite con calles':satCalles},null,{position:'topright',collapsed:matchMedia('(max-width:760px)').matches}).addTo(map);
 const gB=L.layerGroup().addTo(map),gL=L.layerGroup().addTo(map),gV=L.layerGroup().addTo(map);
-let sub='resumen',rutaK=null,drawFor=null,poiBar='',detFilter='todas',detB='',detQ='';
+let sub='',rutaK=null,drawFor=null,poiBar='',detFilter='todas',detB='',detQ='';
 const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const detMatch=d=>(detFilter==='todas'||detEstado(d)===detFilter)&&(!detB||(detB==='-'?!byId(S.barrios,d.barrioId):d.barrioId===detB))&&(!detQ||norm(d.jefe).includes(norm(detQ)));
 let bLayers={};
@@ -551,20 +567,20 @@ const ccName=c=>{const m=/^(\d{4})-(\d{2})/.exec(c.fecha||'');return m?'CC '+MES
 const longDate=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');if(!m)return 'Sin fecha';const t=new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)};
 function heroHtml(){
   const c=tab==='cons'&&sel&&byId(S.cons,sel);
-  if(c){const b=barrioOf(c)||{};return `<div class="hmk">${esc(c.nombre||ccName(c))}</div><div class="ht">${esc(b.nombre||'Barrio borrado')}</div><div class="hs">${esc(longDate(c.fecha))} · ${plural(c.viviendas.length,'vivienda','viviendas')}</div>`}
+  if(c){const b=barrioOf(c)||{};return `<button class="crumb" data-act="back">← Construcciones</button><div class="ht">${esc(c.nombre||ccName(c))}</div><div class="hs">${esc(b.nombre||'Barrio borrado')} · ${esc(longDate(c.fecha))}</div>`}
   const nv=S.cons.reduce((a,c)=>a+c.viviendas.length,0);
-  if(tab==='det'){const as=S.dets.filter(d=>detEstado(d)==='Asignada').length;return `<div class="hmk">¡Casa por casa!</div><div class="ht">Detección</div><div class="hs">${plural(S.dets.length,'vivienda detectada','viviendas detectadas')} · ${plural(as,'asignada','asignadas')}</div>`}
-  return tab==='barrios'?`<div class="hmk">¡Estamos en el barrio!</div><div class="ht">Barrios</div><div class="hs">${plural(S.barrios.length,'barrio','barrios')} · ${plural(S.cons.length,'construcción','construcciones')}</div>`
-    :`<div class="hmk">¡A construir!</div><div class="ht">Construcciones</div><div class="hs">${plural(S.cons.length,'construcción','construcciones')} · ${plural(nv,'vivienda','viviendas')}</div>`;
+  if(tab==='det'){const as=S.dets.filter(d=>detEstado(d)==='Asignada').length;return `<div class="ht">Detección</div><div class="hs">${plural(S.dets.length,'vivienda detectada','viviendas detectadas')} · ${plural(as,'asignada','asignadas')}</div>`}
+  return tab==='barrios'?`<div class="ht">Barrios</div><div class="hs">${plural(S.barrios.length,'barrio','barrios')} · ${plural(S.pois.length,'punto de interés','puntos de interés')}</div>`
+    :`<div class="ht">Construcciones</div><div class="hs">${plural(S.cons.length,'construcción','construcciones')} · ${plural(nv,'vivienda','viviendas')}</div>`;
 }
 function fabsHtml(){
   if(mode)return '';
   const c=tab==='cons'&&sel&&byId(S.cons,sel);
-  if(c){if(sub==='logistica')return `<button class="btn" style="background:var(--roj)" data-act="trabaP">+ Traba</button><button class="btn" style="background:var(--ver)" data-act="addK">+ Camión</button>`;
+  if(c){if(sub==='logistica')return `<button class="btn" style="background:var(--roj)" data-act="trabaP">+ Traba</button><button class="btn" style="background:var(--pri)" data-act="addK">+ Camión</button>`;
     if(sub==='terreno')return '';
     return `<button class="btn" style="background:var(--pri)" data-act="addV">+ Ubicar vivienda</button>`}
-  if(tab==='barrios')return `<button class="btn" style="background:var(--vio)" data-act="newP2">+ Punto</button><button class="btn" style="background:var(--pri)" data-act="newB">+ Dibujar barrio</button>`;
-  if(tab==='det')return `<button class="btn" style="background:var(--ros)" data-act="newD">+ Marcar vivienda</button>`;
+  if(tab==='barrios')return `<button class="btn" style="background:var(--azul)" data-act="newP2">+ Punto</button><button class="btn" style="background:var(--pri)" data-act="newB">+ Dibujar barrio</button>`;
+  if(tab==='det')return `<button class="btn" style="background:var(--pri)" data-act="newD">+ Marcar vivienda</button>`;
   return S.barrios.length?`<button class="btn" style="background:var(--pri)" data-act="newC">+ Nueva construcción</button>`:'';
 }
 function render(){
@@ -612,13 +628,38 @@ function consHtml(){
     (!S.barrios.length?`<div class="empty"><b>Primero cargá un barrio.</b><br>Cada construcción pertenece a un barrio ya dibujado.</div>`
     :cs.length?`<ul class="list">${items}</ul>`:`<div class="empty"><b>Todavía no hay construcciones.</b><br>Creá una eligiendo el barrio y la fecha, y después ubicá cada vivienda en el mapa.</div>`);
 }
-const SUBS=[['resumen','Resumen'],['viviendas','Viviendas'],['equipo','Equipo'],['logistica','Logística'],['terreno','Terreno']];
+const SUBS=[['viviendas','Viviendas'],['equipo','Equipo'],['logistica','Logística'],['terreno','Terreno'],['resumen','Resumen y datos']];
 function detailHtml(c){
-  const b=barrioOf(c)||{};
-  const body=sub==='viviendas'?vivHtml(c):sub==='equipo'?equipoHtml(c):sub==='logistica'?logHtml(c):sub==='terreno'?terHtml(c):resumenHtml(c);
-  return `<div class="dhead"><button class="back" data-act="back">← Todas</button><button class="btn sm" data-act="editC">Editar datos</button></div>
-  ${c.notas?'<p>'+esc(c.notas)+'</p>':''}
-  <div class="subtabs">${SUBS.map(([k,t])=>`<button data-act="sub" data-id="${k}" aria-selected="${sub===k}">${t}</button>`).join('')}</div>${body}`;
+  const V=c.viviendas,n=V.length,rel=V.filter(v=>v.terreno.relevado).length;
+  const cnt={viviendas:plural(n,'vivienda','viviendas'),equipo:plural(c.equipo.length,'persona','personas'),logistica:plural(c.log.camiones.length,'camión','camiones'),terreno:`${rel} de ${n} relevados`,resumen:''};
+  const body=k=>k==='viviendas'?vivHtml(c):k==='equipo'?equipoHtml(c):k==='logistica'?logHtml(c):k==='terreno'?terHtml(c):resumenHtml(c);
+  const tk=tareasHtml(c);
+  return `${c.notas?'<p class="meta" style="margin:0 0 6px">'+esc(c.notas)+'</p>':''}${tk[0]}
+  ${SUBS.map(([k,t])=>`<section class="acc${sub===k?' open':''}" id="acc-${k}"><button class="ah" data-act="sub" data-id="${k}" aria-expanded="${sub===k}"><span class="ar">▶</span>${t}<span class="c">${cnt[k]}</span></button>${sub===k?'<div class="ab">'+body(k)+'</div>':''}</section>`).join('')}${tk[1]}`;
+}
+/* qué falta hacer: cada ítem dice si está listo y a qué sección lleva */
+function tareasHtml(c){
+  const V=c.viviendas,n=V.length,rel=V.filter(v=>v.terreno.relevado);
+  const names=a=>esc(a.slice(0,3).map(v=>v.jefe).join(', ')+(a.length>3?' y '+(a.length-3)+' más':''));
+  const sinJC=V.filter(v=>!v.jcs.length),sinE=c.escuelas.length?V.filter(v=>!byId(c.escuelas,v.escuelaId)):[],sinR=V.filter(v=>!v.terreno.relevado);
+  const ks=c.log.camiones,fuera=ks.length?V.filter(v=>ks.some(k=>!k.orden.includes(v.id))):[];
+  const T=[
+    [n>0,n?plural(n,'vivienda ubicada','viviendas ubicadas'):'Ubicar las viviendas en el mapa',n?plural(V.reduce((a,v)=>a+personas(v),0),'persona','personas'):'Tocá “+ Ubicar vivienda”','viviendas'],
+    [n>0&&!sinR.length,sinR.length&&n?`Relevar ${plural(sinR.length,'terreno','terrenos')}`:'Terrenos relevados',sinR.length&&n?names(sinR):plural(rel.length,'terreno','terrenos'),'terreno'],
+    [n>0&&!sinJC.length,sinJC.length&&n?`Asignar JC a ${plural(sinJC.length,'vivienda','viviendas')}`:'JC asignados',sinJC.length&&n?names(sinJC):'','viviendas'],
+    ...(c.escuelas.length?[[!sinE.length,sinE.length?`Asignar escuela a ${plural(sinE.length,'vivienda','viviendas')}`:'Escuelas asignadas',sinE.length?names(sinE):plural(c.escuelas.length,'escuela','escuelas'),'viviendas']]:[]),
+    [c.equipo.length>0,c.equipo.length?'Equipo cargado':'Cargar el equipo',c.equipo.length?plural(c.equipo.length,'persona','personas'):'Jefe/a de trabajo, monitores, logística…','equipo'],
+    [!!c.log.acopio,c.log.acopio?'Acopio marcado':'Marcar el acopio','Dónde descargan los camiones','logistica'],
+    [ks.length>0&&!fuera.length,!ks.length?'Armar los recorridos de los camiones':fuera.length?`Sumar ${plural(fuera.length,'vivienda','viviendas')} al recorrido`:'Recorridos armados',!ks.length?'Camiones y orden de las paradas':fuera.length?names(fuera):plural(ks.length,'camión','camiones'),'logistica']];
+  const ok=T.filter(t=>t[0]).length,pct=Math.round(ok/T.length*100);
+  const W=[];const out=V.filter(v=>isOut(c,v));if(out.length)W.push([`${plural(out.length,'vivienda quedó','viviendas quedaron')} fuera del barrio`,names(out)]);
+  V.filter(v=>compl(v).length).forEach(v=>W.push([`Terreno de ${esc(v.jefe)}`,esc(compl(v).join(', '))]));
+  if(c.log.trabas.length)W.push([plural(c.log.trabas.length,'traba marcada','trabas marcadas')+' en las calles','Calles cortadas, inundadas o complicadas']);
+  const it=([d,t,sm,k])=>`<button class="task${d?' ok':''}" data-act="subo" data-id="${k}"><span class="ck">${d?'✓':''}</span><span><b>${t}</b>${sm?'<small>'+sm+'</small>':''}</span>${d?'':'<span class="go">Ver →</span>'}</button>`;
+  const pend=T.filter(t=>!t[0]),done=T.filter(t=>t[0]);
+  return [`<div class="tasks"><div class="prog"><i style="width:${pct}%"></i></div><div class="pct">${pct}% listo · ${ok} de ${T.length}</div>
+  ${pend.length?'<h4>Falta hacer</h4>'+pend.map(it).join(''):'<h4>¡Todo listo!</h4>'}<h4>Secciones</h4></div>`,`<div class="tasks" style="margin-top:8px">${W.length?'<h4>Para tener en cuenta</h4>'+W.map(([t,sm])=>`<div class="task warn"><span class="ck">!</span><span><b>${t}</b><small>${sm}</small></span></div>`).join(''):''}
+  ${done.length?'<h4>Listo</h4>'+done.map(it).join(''):''}</div>`];
 }
 const tag=e=>e?`<span class="tag" style="--c:${e.color}">${esc(e.nombre)}</span>`:'';
 const pinOf=(c,v)=>{const e=byId(c.escuelas,v.escuelaId);return `<span class="num" style="--c:${e?e.color:okColor((barrioOf(c)||{}).color)}">${c.viviendas.indexOf(v)+1}</span>`};
@@ -641,11 +682,10 @@ function resumenHtml(c){
   V.filter(v=>compl(v).length).forEach(v=>al.push(`Terreno de ${esc(v.jefe)}: ${esc(compl(v).join(', '))}`));
   if(c.log.camiones.length){V.forEach(v=>{const falta=c.log.camiones.filter(k=>!k.orden.includes(v.id));if(falta.length)al.push(`${esc(v.jefe)} no está en el recorrido de ${esc(falta.map(k=>k.nombre).join(', '))}`)})}
   if(c.log.trabas.length)al.push(`${plural(c.log.trabas.length,'traba marcada','trabas marcadas')} en las calles`);
-  return `<div class="stats">${kp(n,'viviendas','','var(--pri)')}${kp(np,'personas',nm+' menores'+((x=>x?' · '+x+' comen':'')(V.reduce((a,v)=>a+(v.comen||0),0))),'var(--ver)')}${kp(rel+'/'+n,'terrenos','relevados','var(--ros)')}${kp(c.equipo.length,'en el equipo',jcs+' JC · '+cu+' cuad.','var(--ama)',1)}${kp(c.escuelas.length,'escuelas','','var(--vio)')}${kp(c.log.camiones.length,'camiones',plural(c.log.trabas.length,'traba','trabas'),'var(--azul)')}</div>
+  return `<div class="bar"><button class="btn sm" data-act="editC">Editar nombre, fecha y notas</button></div><div class="stats">${kp(n,'viviendas','','var(--pri)')}${kp(np,'personas',nm+' menores'+((x=>x?' · '+x+' comen':'')(V.reduce((a,v)=>a+(v.comen||0),0))),'var(--ver)')}${kp(rel+'/'+n,'terrenos','relevados','var(--ros)')}${kp(c.equipo.length,'en el equipo',jcs+' JC · '+cu+' cuad.','var(--ama)',1)}${kp(c.escuelas.length,'escuelas','','var(--vio)')}${kp(c.log.camiones.length,'camiones',plural(c.log.trabas.length,'traba','trabas'),'var(--azul)')}</div>
   <div class="sech"><h3>Modalidades</h3></div>${n?mods:'<div class="empty">Todavía no hay viviendas.</div>'}
   ${rows?`<div class="sech"><h3>Por escuela</h3></div><div class="scroll"><table class="tb"><thead><tr><th>Escuela</th><th class="n">Viv.</th><th class="n">Pers.</th><th>Jefes/as</th><th>Monitores</th><th class="n">JC</th></tr></thead><tbody>${rows}</tbody></table></div>`:''}
   <div class="sech"><h3>Equipo</h3></div>${roles?`<ul class="roles">${roles}</ul>`:'<div class="empty">Sin equipo cargado.</div>'}
-  <div class="sech"><h3>Pendientes <span class="lbl">¡ojo!</span></h3></div>${al.length?`<ul class="alerts">${al.map(x=>'<li>'+x+'</li>').join('')}</ul>`:'<div class="empty">Nada pendiente.</div>'}
   <button class="btn danger" style="margin-top:24px" data-act="delC">Borrar construcción</button>`;
 }
 function vivHtml(c){
@@ -892,9 +932,9 @@ document.addEventListener('click',async e=>{
     case 'delB':{const b=byId(S.barrios,id);const n=S.cons.filter(x=>x.barrioId===id).length;
       if(await ask('¿Borrar '+b.nombre+'?',[],{},'Borrar',n?`También se borran sus ${plural(n,'construcción','construcciones')} con todas las viviendas.`:'No tiene construcciones cargadas.')){S.barrios=S.barrios.filter(x=>x.id!==id);{const gone=S.cons.filter(x=>x.barrioId===id).map(x=>x.id);unlinkDets(x=>gone.includes(x.consId))}S.cons=S.cons.filter(x=>x.barrioId!==id);sync('remove','barrios',id);drawMap();render()}break}
     case 'newC':{const v=await consForm('Nueva construcción',{barrioId:id||(S.barrios[0]||{}).id,fecha:today()});if(!v)break;const nc={id:uid(),...v,escuelas:[],equipo:[],log:cleanLog({}),viviendas:[]};S.cons.push(nc);sync('upsert','construcciones',cRow(nc));map.closePopup();tab='cons';sel=nc.id;sub='viviendas';drawMap();render();fitCons(nc);break}
-    case 'openC':map.closePopup();tab='cons';sel=id;sub='resumen';drawMap();render();fitCons(byId(S.cons,id));break;
+    case 'openC':map.closePopup();tab='cons';sel=id;sub='';drawMap();render();fitCons(byId(S.cons,id));break;
     case 'back':sel=null;drawMap();render();break;
-    case 'sub':sub=id;drawMap();render();$('#body').scrollTop=0;break;
+    case 'subo':case 'sub':sub=a==='subo'||sub!==id?id:'';drawMap();render();{const el=$('#acc-'+id);if(el&&sub)el.scrollIntoView({block:'start',behavior:'smooth'})}break;
     case 'setAcopio':setMode('acopio','Hacé clic donde arrancan o descargan los camiones.',[{act:'cancel',t:'Cancelar'}]);map.getContainer().classList.add('crosshair');break;
     case 'delAcopio':c.log.acopio=null;saveC(c);break;
     case 'addK':case 'editK':{const k=a==='editK'?byId(c.log.camiones,id):null;
