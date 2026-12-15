@@ -1,0 +1,523 @@
+{
+ "barrios": [
+  {
+   "id": "prueba-b1",
+   "nombre": "PRUEBA Barrio de prueba",
+   "color": "#e94362",
+   "notas": "Datos de prueba",
+   "coords": [
+    [
+     -34.9573,
+     -57.96784
+    ],
+    [
+     -34.95712,
+     -57.96334
+    ],
+    [
+     -34.9537,
+     -57.96316
+    ],
+    [
+     -34.95352,
+     -57.96748
+    ]
+   ]
+  }
+ ],
+ "cons": [
+  {
+   "id": "prueba-c1",
+   "barrioId": "prueba-b1",
+   "fecha": "2026-12-27",
+   "nombre": "PRUEBA CC Diciembre",
+   "notas": "Construcción de prueba: se puede borrar desde Datos → Borrar datos de prueba.",
+   "escuelas": [
+    {
+     "id": "prueba-e1",
+     "nombre": "Naranja",
+     "color": "#f39200"
+    },
+    {
+     "id": "prueba-e2",
+     "nombre": "Violeta",
+     "color": "#954b97"
+    }
+   ],
+   "equipo": [
+    {
+     "id": "prueba-q0",
+     "nombre": "Mateo",
+     "rol": "Jefe/a de trabajo",
+     "escuelaId": ""
+    },
+    {
+     "id": "prueba-q1",
+     "nombre": "Ro",
+     "rol": "Jefe/a de escuela",
+     "escuelaId": "prueba-e1"
+    },
+    {
+     "id": "prueba-q2",
+     "nombre": "Delfi",
+     "rol": "Jefe/a de escuela",
+     "escuelaId": "prueba-e2"
+    },
+    {
+     "id": "prueba-q3",
+     "nombre": "Manu",
+     "rol": "Monitor/a",
+     "escuelaId": "prueba-e1"
+    },
+    {
+     "id": "prueba-q4",
+     "nombre": "Luz",
+     "rol": "Monitor/a",
+     "escuelaId": "prueba-e1"
+    },
+    {
+     "id": "prueba-q5",
+     "nombre": "Karu",
+     "rol": "Monitor/a",
+     "escuelaId": "prueba-e2"
+    },
+    {
+     "id": "prueba-q6",
+     "nombre": "Viole",
+     "rol": "Monitor/a",
+     "escuelaId": "prueba-e2"
+    },
+    {
+     "id": "prueba-q7",
+     "nombre": "Adriano",
+     "rol": "Logística",
+     "escuelaId": ""
+    },
+    {
+     "id": "prueba-q8",
+     "nombre": "Noe",
+     "rol": "Intendencia",
+     "escuelaId": ""
+    }
+   ],
+   "log": {
+    "acopio": [
+     -34.9571,
+     -57.9681
+    ],
+    "camiones": [
+     {
+      "id": "prueba-k1",
+      "nombre": "Camión de pilotes",
+      "color": "#2fac66",
+      "orden": [
+       "prueba-v1",
+       "prueba-v2",
+       "prueba-v3"
+      ],
+      "camino": [],
+      "notas": "Sale 8 h (PRUEBA)"
+     }
+    ],
+    "trabas": [
+     {
+      "id": "prueba-t1",
+      "tipo": "Calle inundada",
+      "nota": "Después de lluvia (PRUEBA)",
+      "pts": [
+       [
+        -34.9543,
+        -57.9677
+       ],
+       [
+        -34.9536,
+        -57.9667
+       ]
+      ]
+     }
+    ]
+   },
+   "viviendas": [
+    {
+     "id": "prueba-v1",
+     "jefe": "PRUEBA Ana Gómez",
+     "telefono": "2215550001",
+     "adultos": 2,
+     "menores": 3,
+     "detalle": "Ana (34), Juan (36), Mía (8), Leo (5), Tomi (2).",
+     "modalidad": "Voluntarios",
+     "modNombre": "",
+     "escuelaId": "prueba-e1",
+     "jcs": [
+      "Sofi",
+      "Nico"
+     ],
+     "cuads": [
+      "Pato",
+      "Ramiro",
+      "Lu"
+     ],
+     "fDesc": 2,
+     "fCons": 2,
+     "comen": 5,
+     "banio": "No",
+     "cocina": "Sí",
+     "terreno": {
+      "relevado": true,
+      "fecha": "2026-12-12",
+      "por": "Luz (PRUEBA)",
+      "frente": 10,
+      "fondo": 20,
+      "desnivel": "Leve",
+      "inunda": "A veces",
+      "acceso": "Fácil",
+      "distCalle": 15,
+      "demoler": "No",
+      "escombro": "Sí",
+      "escalera": "No",
+      "obs": "Dato de prueba",
+      "viv": {
+       "x": 2,
+       "y": 9,
+       "w": 6,
+       "h": 3
+      },
+      "items": [
+       {
+        "id": "prueba-it0",
+        "t": "pozo",
+        "x": 8,
+        "y": 4,
+        "nota": "1,5 m"
+       },
+       {
+        "id": "prueba-it1",
+        "t": "arbol",
+        "x": 1,
+        "y": 2,
+        "nota": ""
+       }
+      ],
+      "pil": [
+       100,
+       100,
+       100,
+       100,
+       100,
+       100,
+       100,
+       120,
+       120,
+       120,
+       120,
+       120,
+       120,
+       120,
+       120
+      ],
+      "shapes": [
+       {
+        "id": "prueba-sh1",
+        "k": "rect",
+        "c": "#e94362",
+        "label": "Vivienda actual",
+        "x": 1,
+        "y": 14,
+        "w": 5,
+        "h": 4
+       }
+      ]
+     },
+     "lat": -34.9561,
+     "lng": -57.9662
+    },
+    {
+     "id": "prueba-v2",
+     "jefe": "PRUEBA Beto Ruiz",
+     "telefono": "2215550002",
+     "adultos": 1,
+     "menores": 2,
+     "detalle": "Beto (41) y sus dos hijas.",
+     "modalidad": "Secundario",
+     "modNombre": "Colegio Nacional (PRUEBA)",
+     "escuelaId": "prueba-e1",
+     "jcs": [
+      "Caro"
+     ],
+     "cuads": [
+      "Fede",
+      "Juli"
+     ],
+     "fDesc": 1,
+     "fCons": 1,
+     "comen": 3,
+     "banio": "Sí",
+     "cocina": "Sí",
+     "terreno": {
+      "relevado": false,
+      "fecha": "",
+      "por": "",
+      "frente": 10,
+      "fondo": 20,
+      "desnivel": "Leve",
+      "inunda": "A veces",
+      "acceso": "Fácil",
+      "distCalle": 15,
+      "demoler": "No",
+      "escombro": "Sí",
+      "escalera": "No",
+      "obs": "Dato de prueba",
+      "viv": {
+       "x": 2,
+       "y": 9,
+       "w": 6,
+       "h": 3
+      },
+      "items": [],
+      "pil": [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "shapes": []
+     },
+     "lat": -34.9557,
+     "lng": -57.965
+    },
+    {
+     "id": "prueba-v3",
+     "jefe": "PRUEBA Carla Sosa",
+     "telefono": "2215550003",
+     "adultos": 3,
+     "menores": 1,
+     "detalle": "Carla, su mamá y su pareja; bebé de 1 año.",
+     "modalidad": "Empresa",
+     "modNombre": "Empresa X (PRUEBA)",
+     "escuelaId": "prueba-e2",
+     "jcs": [
+      "Tomás",
+      "Vale",
+      "Ema"
+     ],
+     "cuads": [],
+     "fDesc": 3,
+     "fCons": 2,
+     "comen": 4,
+     "banio": "No",
+     "cocina": "No",
+     "terreno": {
+      "relevado": true,
+      "fecha": "2026-12-12",
+      "por": "Luz (PRUEBA)",
+      "frente": 10,
+      "fondo": 20,
+      "desnivel": "Leve",
+      "inunda": "A veces",
+      "acceso": "Fácil",
+      "distCalle": 15,
+      "demoler": "No",
+      "escombro": "Sí",
+      "escalera": "No",
+      "obs": "Dato de prueba",
+      "viv": {
+       "x": 2,
+       "y": 9,
+       "w": 6,
+       "h": 3
+      },
+      "items": [
+       {
+        "id": "prueba-it0",
+        "t": "agua",
+        "x": 3,
+        "y": 18,
+        "nota": "canilla"
+       },
+       {
+        "id": "prueba-it1",
+        "t": "escombro",
+        "x": 7,
+        "y": 6,
+        "nota": ""
+       }
+      ],
+      "pil": [
+       90,
+       90,
+       90,
+       90,
+       90,
+       90,
+       90,
+       90,
+       90,
+       90,
+       90,
+       90,
+       90,
+       90,
+       90
+      ],
+      "shapes": []
+     },
+     "lat": -34.955,
+     "lng": -57.9658
+    },
+    {
+     "id": "prueba-v4",
+     "jefe": "PRUEBA Diego Paz",
+     "telefono": "2215550004",
+     "adultos": 2,
+     "menores": 0,
+     "detalle": "Pareja mayor.",
+     "modalidad": "Familia",
+     "modNombre": "Familia Pérez (PRUEBA)",
+     "escuelaId": "",
+     "jcs": [],
+     "cuads": [],
+     "fDesc": 0,
+     "fCons": 1,
+     "comen": 2,
+     "banio": "Sí",
+     "cocina": "Sí",
+     "terreno": {
+      "relevado": false,
+      "fecha": "",
+      "por": "",
+      "frente": 10,
+      "fondo": 20,
+      "desnivel": "Leve",
+      "inunda": "A veces",
+      "acceso": "Fácil",
+      "distCalle": 15,
+      "demoler": "No",
+      "escombro": "Sí",
+      "escalera": "No",
+      "obs": "Dato de prueba",
+      "viv": {
+       "x": 2,
+       "y": 9,
+       "w": 6,
+       "h": 3
+      },
+      "items": [],
+      "pil": [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "shapes": []
+     },
+     "lat": -34.9547,
+     "lng": -57.9646
+    }
+   ]
+  }
+ ],
+ "dets": [
+  {
+   "id": "prueba-d1",
+   "barrioId": "prueba-b1",
+   "jefe": "PRUEBA Ana Gómez",
+   "telefono": "2215550001",
+   "direccion": "Calle 1 y 2 (PRUEBA)",
+   "visita1": "2026-11-20",
+   "visita2": "2026-11-27",
+   "consId": "prueba-c1",
+   "viviendaId": "prueba-v1",
+   "notas": "",
+   "lat": -34.9561,
+   "lng": -57.9662
+  },
+  {
+   "id": "prueba-d2",
+   "barrioId": "prueba-b1",
+   "jefe": "PRUEBA Rosa Díaz",
+   "telefono": "2215550011",
+   "direccion": "Pasillo 3 (PRUEBA)",
+   "visita1": "2026-12-05",
+   "visita2": "",
+   "notas": "Vive con 3 hijos",
+   "lat": -34.9567,
+   "lng": -57.9645
+  },
+  {
+   "id": "prueba-d3",
+   "barrioId": "prueba-b1",
+   "jefe": "PRUEBA Marta López",
+   "telefono": "",
+   "direccion": "",
+   "visita1": "",
+   "visita2": "",
+   "notas": "",
+   "lat": -34.9553,
+   "lng": -57.9667
+  },
+  {
+   "id": "prueba-d4",
+   "barrioId": "prueba-b1",
+   "jefe": "PRUEBA Carlos Ruiz",
+   "telefono": "2215550014",
+   "direccion": "Mz 4 casa 7 (PRUEBA)",
+   "visita1": "2026-11-28",
+   "visita2": "",
+   "noAsig": "1",
+   "motivo": "Alquila",
+   "lat": -34.9542,
+   "lng": -57.9653
+  }
+ ],
+ "pois": [
+  {
+   "id": "prueba-p1",
+   "tipo": "Punto de asamblea",
+   "nombre": "Comedor (PRUEBA)",
+   "barrioId": "prueba-b1",
+   "notas": "Sábados 10 h",
+   "lat": -34.9558,
+   "lng": -57.9668
+  },
+  {
+   "id": "prueba-p2",
+   "tipo": "Parada de micro",
+   "nombre": "Parada del 273 (PRUEBA)",
+   "barrioId": "prueba-b1",
+   "notas": "",
+   "lat": -34.9572,
+   "lng": -57.9651
+  },
+  {
+   "id": "prueba-p3",
+   "tipo": "Punto de encuentro con chofer",
+   "nombre": "Esquina de la escuela (PRUEBA)",
+   "barrioId": "prueba-b1",
+   "notas": "",
+   "lat": -34.957,
+   "lng": -57.9674
+  }
+ ]
+}

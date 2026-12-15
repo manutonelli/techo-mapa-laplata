@@ -251,6 +251,8 @@ dialog.big{width:min(1100px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
           <button data-act="upJson">Cargar respaldo<small>Suma un .json a lo que ya tenés</small></button>
           <button data-act="dlKml">Exportar para Google My Maps<small>Archivo .kml con barrios y viviendas</small></button>
           <button data-act="impB">Importar barrios<small>.kml de My Maps o .geojson</small></button>
+          <button data-act="loadP">Cargar datos de prueba<small>Un barrio, construcción, detecciones y puntos que dicen PRUEBA</small></button>
+          <button data-act="delP0">Borrar datos de prueba<small>Saca solo lo que dice PRUEBA</small></button>
         </div>
       </details>
     </div>
@@ -886,13 +888,27 @@ function parseGeo(text){
   return out.map(b=>{const c=b.coords;if(c.length>3&&c[0][0]===c[c.length-1][0]&&c[0][1]===c[c.length-1][1])c.pop();return b}).filter(b=>b.coords.length>=3);
 }
 $('#fJson').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const d=clean(JSON.parse(await f.text()));
+  try{importData(clean(JSON.parse(await f.text())))}catch(err){toast('No se pudo leer ese archivo de respaldo')}};
+function importData(d){
     d.barrios.forEach(b=>{const i=S.barrios.findIndex(x=>x.id===b.id);i<0?S.barrios.push(b):S.barrios[i]=b});
     d.cons.forEach(c=>{const i=S.cons.findIndex(x=>x.id===c.id);i<0?S.cons.push(c):S.cons[i]=c});
     d.dets.forEach(c=>{const i=S.dets.findIndex(x=>x.id===c.id);i<0?S.dets.push(c):S.dets[i]=c});
     d.pois.forEach(c=>{const i=S.pois.findIndex(x=>x.id===c.id);i<0?S.pois.push(c):S.pois[i]=c});
-    sync('importAll',toRows(d));drawMap();render();fitAll();toast(`Respaldo cargado: ${plural(d.barrios.length,'barrio','barrios')}, ${plural(d.cons.length,'construcción','construcciones')}`);
-  }catch(err){toast('No se pudo leer ese archivo de respaldo')}};
+    sync('importAll',toRows(d));drawMap();render();fitAll();toast(`Cargado: ${plural(d.barrios.length,'barrio','barrios')}, ${plural(d.cons.length,'construcción','construcciones')}`);
+}
+/* datos de prueba: todo lleva id "prueba-…" para poder borrarlo junto */
+const isP=x=>String(x.id).startsWith('prueba-');
+async function loadPrueba(){try{const r=await fetch('prueba.json?v='+Date.now());importData(clean(await r.json()));tab='cons';sel='prueba-c1';sub='';drawMap();render();const c=byId(S.cons,sel);if(c)fitCons(c)}catch(e){toast('No se pudieron cargar los datos de prueba')}}
+async function delPrueba(){
+  const n=S.barrios.filter(isP).length+S.cons.filter(isP).length+S.dets.filter(isP).length+S.pois.filter(isP).length;
+  if(!n)return toast('No hay datos de prueba cargados');
+  if(!await ask('¿Borrar los datos de prueba?',[],{},'Borrar','Se borra todo lo que se cargó con “Cargar datos de prueba” (barrio, construcción, viviendas, detecciones y puntos que dicen PRUEBA). Lo demás no se toca.'))return;
+  const gone={detecciones:S.dets.filter(isP),puntos:S.pois.filter(isP),construcciones:S.cons.filter(isP),barrios:S.barrios.filter(isP)};
+  S.dets=S.dets.filter(x=>!isP(x));S.pois=S.pois.filter(x=>!isP(x));S.cons=S.cons.filter(x=>!isP(x));S.barrios=S.barrios.filter(x=>!isP(x));
+  /* también quedan afuera las viviendas de prueba que se hayan sumado a construcciones reales */
+  S.cons.forEach(c=>{const vs=c.viviendas.filter(v=>v.jefe.startsWith('PRUEBA'));if(vs.length){c.viviendas=c.viviendas.filter(v=>!vs.includes(v));vs.forEach(v=>sync('remove','viviendas',v.id))}});
+  Object.entries(gone).forEach(([t,xs])=>xs.forEach(x=>sync('remove',t,x.id)));
+  if(sel&&!byId(S.cons,sel))sel=null;drawMap();render();toast('Datos de prueba borrados')}
 $('#fGeo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const bs=parseGeo(await f.text());if(!bs.length)return toast('No encontré polígonos en ese archivo. Si es .kmz, exportalo como .kml.');
     const nbs=bs.map((b,i)=>({id:uid(),nombre:b.nombre,notas:'',color:COLORS[(S.barrios.length+i)%COLORS.length],coords:b.coords}));
@@ -983,6 +999,8 @@ document.addEventListener('click',async e=>{
     case 'delP':c.equipo=c.equipo.filter(x=>x.id!==id);sync('upsert','construcciones',cRow(c));render();break;
     case 'dlJson':download('techo-la-plata-respaldo-'+today()+'.json',JSON.stringify(S,null,1),'application/json');break;
     case 'upJson':$('#fJson').click();break;
+    case 'loadP':loadPrueba();break;
+    case 'delP0':delPrueba();break;
     case 'dlKml':download('techo-la-plata-'+today()+'.kml',toKml(),'application/vnd.google-earth.kml+xml');break;
     case 'impB':$('#fGeo').click();break;
     case 'reload':GAS?reload():toast('Modo local: los datos están solo en este navegador');break;
