@@ -67,6 +67,7 @@ aside{background:var(--panel);display:flex;flex-direction:column;min-height:0;bo
 .ab .card{box-shadow:none;border:1.5px solid #edf1f4}.ab .sech h3{font-size:17px}.ab .sech{margin:18px 0 8px}.ab .ppl li,.ab .roles li{box-shadow:none;border:1.5px solid #edf1f4}
 .menu div button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:600 14px "Montserrat",sans-serif;padding:10px 12px;border-radius:10px;cursor:pointer}
 .menu div button:hover{background:var(--panel)}
+.menu .mo{display:none}
 .menu div small{display:block;color:var(--mute);font-size:12.5px;font-weight:500}
 .subtabs button{flex:1 0 auto;border:0;background:none;font:600 15px var(--tf);color:var(--mute);padding:12px 6px 9px;border-bottom:5px solid transparent;cursor:pointer;min-height:46px}
 #body{overflow:auto;padding:12px 22px 40px;flex:1}
@@ -79,7 +80,7 @@ aside{background:var(--panel);display:flex;flex-direction:column;min-height:0;bo
 .btn.sm{min-height:30px;padding:2px 9px;font-size:13px;border-width:1.5px}
 .card{position:relative}.card .acts:has(>.more:only-child){position:absolute;top:8px;right:10px;margin:0}.card:has(.acts>.more:only-child) .row{padding-right:40px}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
-.tel{font-weight:600;color:var(--mute);white-space:nowrap}.btn.wa.xs{min-height:26px;padding:1px 9px;font-size:12.5px;vertical-align:1px}.btn.wa{background:#25d366;border-color:#25d366;color:#fff}.btn.wa::before{content:"";width:9px;height:9px;border-radius:50%;background:#fff;margin-right:7px}
+.tel{font-weight:600;color:var(--mute);white-space:nowrap}.btn.wa.xs,.btn.call.xs{min-height:26px;padding:1px 9px;font-size:12.5px;vertical-align:1px}.btn.call{border-color:#25d366;color:#128c4a}.btn.wa{background:#25d366;border-color:#25d366;color:#fff}.btn.wa::before{content:"";width:9px;height:9px;border-radius:50%;background:#fff;margin-right:7px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--ama);outline-offset:2px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.bar .btn{min-height:40px;font-size:14px}
 .bar .pri{flex:1}
@@ -135,7 +136,7 @@ h4{margin:14px 0 6px;font:600 14px var(--tf);color:var(--mute)}
 .plist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.plist li{display:flex;gap:6px;align-items:center}.plist .row{flex:1;min-width:0}.plist small{display:block;color:var(--mute);font-size:12.5px}
 .poi.sm{width:20px;height:20px;border-radius:6px;font-size:11px;border-width:1.5px;display:inline-grid;margin-right:6px;vertical-align:-4px;box-shadow:none}
 .det.sm{width:14px;height:14px;border-width:2px;margin:3px 4px}.det{display:block;width:20px;height:20px;background:var(--c);border:3px solid #fff;border-radius:5px;transform:rotate(45deg);box-shadow:0 1px 5px rgba(0,0,0,.35);flex:none;margin:2px}
-.filt{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;margin:8px 0 4px}.filt input,.filt select{height:40px;min-height:40px;font-size:14px;padding-top:8px;padding-bottom:8px}
+.filt{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;margin:8px 0 4px}.filt input,.filt select{height:40px;min-height:40px;font-size:16px;padding-top:8px;padding-bottom:8px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
 .chip{font:600 12.5px var(--tf);border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:3px 10px;min-height:28px;cursor:pointer}
 .chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
@@ -238,6 +239,22 @@ dialog.big{width:min(1100px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
   dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
   dialog.big{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
   #cro{height:52vh}
+  /* práctico en el celu */
+  #rail .rbot>button[data-act=reload]{display:none}
+  #menu .mo{display:block}
+  #rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.rtabs,.rbot{display:contents}#rail .rtabs>button,#rail .rbot>button,#rail summary{width:auto;margin:0 2px}#menu summary{height:100%}
+  .stats.dst{display:none}
+  .chips{flex-wrap:nowrap;overflow-x:auto;margin:6px -14px 4px;padding:0 14px 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chip{flex:none}
+  .filt input,.filt select{height:44px;min-height:44px}
+  .btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+  .more summary.btn{min-height:36px;min-width:44px}
+  .task{min-height:52px}
+  dialog:not(.big){width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
+  dialog:not(.big) form{padding:16px 16px 0;min-height:100%;align-content:start}
+  dialog:not(.big) h3{font-size:21px}
+  dialog .two{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))!important}
+  dialog .dact{position:sticky;bottom:0;background:#fff;margin:6px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:2}
+  dialog .dact .btn{flex:1;min-height:50px;font-size:16px}
 }
 </style>
 </head>
@@ -254,6 +271,7 @@ dialog.big{width:min(1100px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
       <button data-act="reload" title="Traer lo último que cargaron otras personas"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Actualizar</span></button>
       <details class="menu" id="menu"><summary title="Respaldos e importar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg><span>Datos</span></summary>
         <div>
+          <button data-act="reload" class="mo">Actualizar ahora<small>Trae lo último que cargaron otras personas</small></button>
           <button data-act="dlJson">Descargar respaldo<small>Archivo .json con todo lo cargado</small></button>
           <button data-act="upJson">Cargar respaldo<small>Suma un .json a lo que ya tenés</small></button>
           <button data-act="dlKml">Exportar para Google My Maps<small>Archivo .kml con barrios y viviendas</small></button>
@@ -575,7 +593,7 @@ const telDig=t=>{let n=String(t||'').replace(/\D/g,'');if(n.length>10&&n.startsW
 const telOk=t=>/^[1-9]\d{9}$/.test(telDig(t));
 const telChk=t=>!t||telOk(t)?'':(/^0/.test(t.trim())?'Sacale el 0 del código de área. ':'')+'Tiene que quedar código de área sin 0 + número sin 15, 10 números en total. Ej: 221 4567890';
 const waUrl=t=>telOk(t)?'https://wa.me/549'+telDig(t):'';
-const waBtn=(t,sm=1)=>{const u=waUrl(t);return u?`<a class="btn${sm?' sm':''} wa" href="${u}" target="_blank" rel="noopener">WhatsApp</a>`:''};
+const waBtn=(t,sm=1)=>{const u=waUrl(t);return u?`<a class="btn${sm?' sm':''} call" href="tel:+549${telDig(t)}">Llamar</a><a class="btn${sm?' sm':''} wa" href="${u}" target="_blank" rel="noopener">WhatsApp</a>`:''};
 const telTxt=t=>{const n=telDig(t);return telOk(t)?n.slice(0,n.length-7)+' '+n.slice(-7):t};
 const detForm=(t,d)=>ask(t,[{k:'jefe',l:'Jefa/e de familia',req:1},[{k:'telefono',l:'Teléfono',type:'tel',hint:'Sin 0 ni 15',ph:'221 4567890',check:telChk},{k:'barrioId',l:'Barrio',type:'select',opts:[{v:'',t:'Sin barrio'},...S.barrios.map(b=>({v:b.id,t:b.nombre}))]}],{k:'direccion',l:'Dirección',hint:'Calle, número, manzana o referencia'},[{k:'visita1',l:'1ª visita',type:'date'},{k:'visita2',l:'2ª visita',type:'date'}],{k:'notas',l:'Notas',type:'textarea'}],d);
 const consForm=(t,c)=>ask(t,[{k:'barrioId',l:'Barrio',type:'select',req:1,opts:S.barrios.map(b=>({v:b.id,t:b.nombre}))},{k:'fecha',l:'Fecha de construcción',type:'date',req:1},{k:'nombre',l:'Nombre o etiqueta',hint:'Opcional, ej. "Construcción de invierno"'},{k:'notas',l:'Notas',type:'textarea'}],c);
@@ -623,8 +641,8 @@ function detHtml(){
     ${d.telefono&&!telOk(d.telefono)?'<div class="out">Revisá el teléfono: código de área sin 0 + número sin 15</div>':''}
     ${d.notas||(st==='No asignada'&&d.motivo)||vv?'<div class="meta">'+esc([vv&&'En '+(c.nombre||ccName(c)),st==='No asignada'&&d.motivo,d.notas].filter(Boolean).join(' · '))+'</div>':''}
     <div class="acts">${stTag}${waBtn(d.telefono)}${vv||st==='No asignada'?'':vis('1ª','visita1')+vis('2ª','visita2')}${vv?`<button class="btn sm" data-act="openC" data-id="${esc(c.id)}">Ver construcción</button>`:st==='No asignada'?'':`<button class="btn sm pri" data-act="asigD" data-id="${esc(d.id)}">Asignar</button>`}</div></li>`};
-  return `<div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr))">${k(D.length,'detectadas','#8a99a8')}${k(D.filter(d=>d.visita1).length,'1ª visita','var(--ama)')}${k(D.filter(d=>d.visita2).length,'2ª visita','var(--pri)')}${k(cnt('Asignada'),'asignadas','var(--roj)')}</div>
-  <div class="filt"><input id="detq" type="search" placeholder="Buscar jefa/e de familia" value="${esc(detQ)}" aria-label="Buscar por nombre de jefa o jefe de familia"><select id="detb" aria-label="Filtrar por barrio"><option value="">Todos los barrios</option>${S.barrios.map(b=>`<option value="${esc(b.id)}"${detB===b.id?' selected':''}>${esc(b.nombre)}</option>`).join('')}<option value="-"${detB==='-'?' selected':''}>Sin barrio</option></select></div>
+  return `<div class="stats dst" style="grid-template-columns:repeat(4,minmax(0,1fr))">${k(D.length,'detectadas','#8a99a8')}${k(D.filter(d=>d.visita1).length,'1ª visita','var(--ama)')}${k(D.filter(d=>d.visita2).length,'2ª visita','var(--pri)')}${k(cnt('Asignada'),'asignadas','var(--roj)')}</div>
+  <div class="filt"><input id="detq" type="search" placeholder="Buscar por nombre" value="${esc(detQ)}" aria-label="Buscar por nombre de jefa o jefe de familia"><select id="detb" aria-label="Filtrar por barrio"><option value="">Todos los barrios</option>${S.barrios.map(b=>`<option value="${esc(b.id)}"${detB===b.id?' selected':''}>${esc(b.nombre)}</option>`).join('')}<option value="-"${detB==='-'?' selected':''}>Sin barrio</option></select></div>
   <div class="chips">${ests.map(e=>`<button class="chip${detFilter===e?' on':''}" data-act="detF" data-id="${e}">${e==='todas'?'Todas':e}${e==='todas'?'':' · '+cnt(e)}</button>`).join('')}</div>
   ${(detQ||detB)&&D.length?`<p class="meta">${plural(list.length,'resultado','resultados')} · <button class="back" style="min-height:0;font-size:14px" data-act="detClear">Limpiar filtros</button></p>`:''}
   ${D.length?(groups.length?groups.map(g=>`<div class="sech"><h3><span class="dot" style="background:${okColor(g.b.color)}"></span>${esc(g.b.nombre)}</h3><span class="meta">${g.ds.length}</span></div><ul class="list">${g.ds.map(card).join('')}</ul>`).join(''):'<div class="empty">Ninguna vivienda con ese estado.</div>')
@@ -745,7 +763,7 @@ function logHtml(c){
   ${ts?`<ul class="list">${ts}</ul>`:'<div class="empty">Marcá calles cortadas, inundadas o complicadas que los camiones tienen que evitar. Se ven en rojo en el mapa.</div>'}`;
 }
 const vTel=v=>v.telefono||((S.dets.find(d=>d.viviendaId===v.id)||{}).telefono)||'';
-const jefeH=(v,wa=1)=>{const t=vTel(v);return `<b>${esc(v.jefe)}</b>${t?` <span class="tel">· ${esc(telTxt(t))}</span>${wa?' '+waBtn(t).replace('btn sm wa','btn sm wa xs'):''}`:''}`};
+const jefeH=(v,wa=1)=>{const t=vTel(v);return `<b>${esc(v.jefe)}</b>${t?` <span class="tel">· ${esc(telTxt(t))}</span>${wa?' '+waBtn(t).replace(/btn sm (wa|call)/g,'btn sm $1 xs'):''}`:''}`};
 const famTxt=T=>[T.fDesc&&'Descargan '+T.fDesc,T.fCons&&'construyen '+T.fCons,T.comen&&'comen '+T.comen,T.banio&&(T.banio==='Sí'?'tiene baño':'sin baño'),T.cocina&&(T.cocina==='Sí'?'tiene para cocinar':'sin para cocinar')].filter(Boolean).join(' · ');
 function terHtml(c){
   const V=c.viviendas,rel=V.filter(v=>v.terreno.relevado).length;
@@ -971,7 +989,7 @@ document.addEventListener('click',async e=>{
     case 'newC':{const v=await consForm('Nueva construcción',{barrioId:id||(S.barrios[0]||{}).id,fecha:today()});if(!v)break;const nc={id:uid(),...v,escuelas:[],equipo:[],log:cleanLog({}),viviendas:[]};S.cons.push(nc);sync('upsert','construcciones',cRow(nc));map.closePopup();tab='cons';sel=nc.id;sub='viviendas';drawMap();render();fitCons(nc);break}
     case 'openC':map.closePopup();tab='cons';sel=id;sub='';drawMap();render();fitCons(byId(S.cons,id));break;
     case 'back':sel=null;drawMap();render();break;
-    case 'subo':case 'sub':sub=a==='subo'||sub!==id?id:'';drawMap();render();{const el=$('#acc-'+id);if(el&&sub)el.scrollIntoView({block:'start',behavior:'smooth'})}break;
+    case 'subo':case 'sub':sub=a==='subo'||sub!==id?id:'';if(sub&&mobile()&&sheetState!=='full')setSheet('full');drawMap();render();{const el=$('#acc-'+id);if(el&&sub)el.scrollIntoView({block:'start',behavior:'smooth'})}break;
     case 'setAcopio':setMode('acopio','Hacé clic donde arrancan o descargan los camiones.',[{act:'cancel',t:'Cancelar'}]);map.getContainer().classList.add('crosshair');break;
     case 'delAcopio':c.log.acopio=null;saveC(c);break;
     case 'addK':case 'editK':{const k=a==='editK'?byId(c.log.camiones,id):null;
