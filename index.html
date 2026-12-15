@@ -50,14 +50,14 @@ aside{background:var(--panel);display:flex;flex-direction:column;min-height:0;bo
 .prog{height:8px;background:#e6eef4;border-radius:99px;margin:14px 0 4px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ama);border-radius:99px}
 .pct{font-size:12.5px;font-weight:700;color:var(--mute)}
 .tasks h4{font:600 12.5px "Montserrat",sans-serif;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);margin:16px 0 8px}
-.task{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;background:#fff6f7;margin-bottom:7px;width:100%;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.task{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:12px;background:#fff6f7;margin-bottom:7px;width:100%;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .task .ck{width:22px;height:22px;border-radius:6px;border:2px solid var(--roj);flex:none;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700}
 .task b{font-weight:600;font-size:14.5px;display:block}.task small{display:block;font-size:12.5px;color:var(--mute)}
 .task .go{margin-left:auto;font-weight:700;font-size:13px;color:var(--pri);white-space:nowrap}
 .task.ok{background:#f2faf5;padding:8px 14px}.task.ok .ck{border-color:var(--ver);background:var(--ver)}.task.ok b{color:var(--mute)}
 .task.warn{background:#fff9e8;cursor:default}.task.warn .ck{border-color:var(--ama);background:var(--ama);color:var(--ink)}
 .acc{background:#fff;border-radius:14px;margin-top:8px;box-shadow:0 1px 3px rgba(0,40,80,.07)}
-.ah{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:15px 16px;font:600 16px var(--tf);color:var(--ink);cursor:pointer;text-align:left;min-height:52px}
+.ah{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:12px 14px;font:600 15.5px var(--tf);color:var(--ink);cursor:pointer;text-align:left;min-height:46px}
 .ah .ar{color:var(--pri);font-size:13px;width:12px;transition:transform .15s}.acc.open .ah .ar{transform:rotate(90deg)}
 .ah .c{margin-left:auto;font:600 13px "Montserrat",sans-serif;color:var(--mute)}
 .ab{border-top:1px solid #eef2f5;padding:12px 14px 16px}
@@ -74,20 +74,21 @@ aside{background:var(--panel);display:flex;flex-direction:column;min-height:0;bo
 .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
 .btn.danger{color:var(--warn);border-color:#f6c9d3}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.btn.sm{min-height:34px;padding:3px 12px;font-size:14px}
+.btn.sm{min-height:30px;padding:2px 9px;font-size:13px;border-width:1.5px}
+.card{position:relative}.card .acts:has(>.more:only-child){position:absolute;top:8px;right:10px;margin:0}.card:has(.acts>.more:only-child) .row{padding-right:40px}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .tel{font-weight:600;color:var(--mute);white-space:nowrap}.btn.wa.xs{min-height:26px;padding:1px 9px;font-size:12.5px;vertical-align:1px}.btn.wa{background:#25d366;border-color:#25d366;color:#fff}.btn.wa::before{content:"";width:9px;height:9px;border-radius:50%;background:#fff;margin-right:7px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--ama);outline-offset:2px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.bar .btn{min-height:40px;font-size:14px}
 .bar .pri{flex:1}
-.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.card{background:#fff;border:0;border-radius:14px;padding:12px 14px;box-shadow:0 1px 0 rgba(0,40,80,.06),0 2px 10px rgba(0,40,80,.05)}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.card{background:#fff;border:0;border-radius:14px;padding:10px 12px;box-shadow:0 1px 0 rgba(0,40,80,.06),0 2px 10px rgba(0,40,80,.05)}
 .row{display:flex;gap:10px;align-items:center;width:100%;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
-.row b{display:block;font:600 17px/1.2 var(--tf)}
+.row b{display:block;font:600 15.5px/1.2 var(--tf)}
 .row small,.meta{color:var(--mute);font-size:13px;font-weight:500}
 .dot{width:16px;height:16px;border-radius:50%;flex:none}
-.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.empty{color:var(--mute);background:#fff;border:2px dashed #cfe3f2;border-radius:18px;padding:16px;font-weight:500}
+.acts{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:7px}
+.empty{color:var(--mute);background:#fff;border:1.5px dashed #cfe3f2;border-radius:14px;padding:12px 14px;font-weight:500;font-size:14px}
 .empty b{color:var(--ink);font-family:var(--tf);font-weight:600}
 .back{background:none;border:0;color:var(--pri);font:600 15px var(--tf);padding:4px 0;cursor:pointer;min-height:40px}
 .dhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -95,21 +96,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .subtabs button{flex:1 0 auto;font-size:14.5px;padding:11px 7px 8px}
 .subtabs button[aria-selected=true]{color:var(--ink);border-color:var(--c)}
 .subtabs [data-id=resumen]{--c:var(--pri)}.subtabs [data-id=viviendas]{--c:var(--ama)}.subtabs [data-id=equipo]{--c:var(--ros)}.subtabs [data-id=logistica]{--c:var(--ver)}.subtabs [data-id=terreno]{--c:var(--vio)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 8px}
-.stats .house{background:#fff;color:var(--ink);border-radius:14px;padding:12px 12px 10px;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(0,40,80,.07);border-top:4px solid var(--c,var(--pri))}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 8px}
+.stats .house{background:#fff;color:var(--ink);border-radius:12px;padding:8px 10px 7px;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(0,40,80,.07);border-top:4px solid var(--c,var(--pri))}
 .stats .house.dk{color:var(--ink)}
-.stats b{display:block;font:600 26px/1 var(--tf)}
-.stats span{font-size:12.5px;font-weight:600;line-height:1.3;margin-top:4px;color:var(--mute)}
+.stats b{display:block;font:600 21px/1 var(--tf)}
+.stats span{font-size:12px;font-weight:600;line-height:1.25;margin-top:3px;color:var(--mute)}
 .stats small{font-size:11.5px;font-weight:500;color:var(--mute);display:block}
 .viv{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
 .viv li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px}
-.viv li b{font:600 16px var(--tf)}
+.viv li b{font:600 15.5px var(--tf)}
 .viv .acts{grid-column:2;margin-top:2px}
-.num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px var(--tf);border:2.5px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35);background:var(--c,#0092dd)}
+.num{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px var(--tf);border:2.5px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35);background:var(--c,#0092dd)}
 .out{color:var(--warn);font-size:12.5px;font-weight:700}
 .note{font-size:12.5px;color:var(--mute);margin-top:18px;font-weight:500}
-.sech{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:24px 0 10px}
-.sech h3{margin:0;font:600 20px var(--tf);display:flex;align-items:baseline;gap:8px}
+.sech{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 8px}
+.sech h3{margin:0;font:600 17px var(--tf);display:flex;align-items:baseline;gap:8px}
 .lbl{font:15px var(--mk);color:var(--roj);transform:rotate(-3deg);display:inline-block}
 h4{margin:14px 0 6px;font:600 14px var(--tf);color:var(--mute)}
 .ppl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -128,18 +129,23 @@ h4{margin:14px 0 6px;font:600 14px var(--tf);color:var(--mute)}
 .num.ok{box-shadow:0 0 0 3px var(--ver),0 1px 4px rgba(0,0,0,.4)}
 .acopio{display:block;background:var(--ink);color:#fff;font:600 13px var(--tf);padding:4px 8px;border-radius:8px;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .poi{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--c);color:#fff;font:700 14px var(--tf);border:2.5px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35);flex:none}
-.pois{margin-top:10px;border-top:1.5px dashed var(--line);padding-top:4px}.pois .sech{margin:4px 0 6px}.pois .sech h3{font-size:15px}
+.pois{margin-top:8px;border-top:1px solid #eef2f5;padding-top:6px}.pois .sech{margin:4px 0 6px}.pois .sech h3{font-size:15px}
 .plist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.plist li{display:flex;gap:6px;align-items:center}.plist .row{flex:1;min-width:0}.plist small{display:block;color:var(--mute);font-size:12.5px}
 .poi.sm{width:20px;height:20px;border-radius:6px;font-size:11px;border-width:1.5px;display:inline-grid;margin-right:6px;vertical-align:-4px;box-shadow:none}
-.det{display:block;width:20px;height:20px;background:var(--c);border:3px solid #fff;border-radius:5px;transform:rotate(45deg);box-shadow:0 1px 5px rgba(0,0,0,.35);flex:none;margin:2px}
-.filt{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;margin:8px 0 4px}
+.det.sm{width:14px;height:14px;border-width:2px;margin:3px 4px}.det{display:block;width:20px;height:20px;background:var(--c);border:3px solid #fff;border-radius:5px;transform:rotate(45deg);box-shadow:0 1px 5px rgba(0,0,0,.35);flex:none;margin:2px}
+.filt{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;margin:8px 0 4px}.filt input,.filt select{height:40px;min-height:40px;font-size:14px;padding-top:8px;padding-bottom:8px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
-.chip{font:600 13.5px var(--tf);border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:5px 12px;min-height:36px;cursor:pointer}
+.chip{font:600 12.5px var(--tf);border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:3px 10px;min-height:28px;cursor:pointer}
 .chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
 .sech h3 .dot{align-self:center}
+.st{white-space:nowrap;font:600 12px var(--tf);padding:4px 10px;border-radius:99px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,#fff)}
+.vis{font:600 12px var(--tf);color:#1e7a45;background:#e8f6ee;border-radius:99px;padding:4px 9px}
+.more{position:relative;display:inline-block;margin-left:auto;align-self:flex-start}.more summary{list-style:none}.more summary::-webkit-details-marker{display:none}.more summary.btn{padding:2px 10px;font-size:15px;line-height:1;letter-spacing:1px}
+.more>div{position:absolute;right:0;top:calc(100% + 4px);background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,30,60,.2);padding:4px;min-width:190px;z-index:60}
+.more>div button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 12px;border-radius:8px;font:600 13.5px "Montserrat",sans-serif;color:var(--ink);cursor:pointer}.more>div button:hover{background:var(--panel)}.more>div .dg{color:var(--warn)}
 .tag{display:inline-block;font:600 12px var(--tf);padding:2px 9px;border-radius:99px;color:#fff;background:var(--c);vertical-align:2px}
 #fabs{position:absolute;right:16px;bottom:24px;z-index:1000;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
-#fabs .btn{border:0;box-shadow:0 6px 18px rgba(0,0,0,.22);min-height:50px;padding:10px 20px;font-size:16px;color:#fff}
+#fabs .btn{border:0;box-shadow:0 6px 18px rgba(0,0,0,.22);min-height:46px;padding:8px 18px;font-size:15px;color:#fff}
 #modebar{position:absolute;z-index:1000;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:18px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3);width:max-content;max-width:calc(100% - 24px);flex-wrap:wrap}
 #modebar[hidden]{display:none}
 #modebar span{flex:1 1 220px;font-size:14.5px;font-weight:600}
@@ -588,6 +594,8 @@ function render(){
   $('#t-barrios').setAttribute('aria-selected',tab==='barrios');$('#t-cons').setAttribute('aria-selected',tab==='cons');$('#t-det').setAttribute('aria-selected',tab==='det')
   $('#body').innerHTML=tab==='barrios'?barriosHtml():tab==='det'?detHtml():(sel&&byId(S.cons,sel)?detailHtml(byId(S.cons,sel)):consHtml());
 }
+/* menú ⋯ con las acciones secundarias de una tarjeta */
+const more=items=>`<details class="more"><summary class="btn sm" aria-label="Más opciones" title="Más opciones">⋯</summary><div>${items.filter(Boolean).map(([a,id,t,dg])=>`<button class="${dg?'dg':''}" data-act="${a}" data-id="${esc(id)}">${t}</button>`).join('')}</div></details>`;
 function detHtml(){
   const D=S.dets,cnt=st=>D.filter(d=>detEstado(d)===st).length;
   const k=(b,t,col,dk)=>`<div class="house${dk?' dk':''}" style="--c:${col}"><b>${b}</b><span>${t}</span></div>`;
@@ -595,13 +603,13 @@ function detHtml(){
   const list=D.filter(detMatch);
   const groups=[...S.barrios.map(b=>({b,ds:list.filter(d=>d.barrioId===b.id)})),{b:{id:'',nombre:'Sin barrio',color:'#8a99a8'},ds:list.filter(d=>!byId(S.barrios,d.barrioId))}].filter(g=>g.ds.length);
   const card=d=>{const st=detEstado(d),c=byId(S.cons,d.consId),vv=detVivienda(d);
-    const vis=(n,f)=>d[f]?`<span class="tag" style="--c:var(--azul)">${n} visita ${fmtDate(d[f]).slice(0,5)}</span>`:`<button class="btn sm" data-act="vis${n[0]}" data-id="${esc(d.id)}">Marcar ${n} visita</button>`;
-    return `<li class="card"><div class="row"><span class="det" style="--c:${DETHEX[st]}"></span><span><b>${esc(d.jefe)}</b><small>${esc(d.direccion||'Sin dirección')}${d.telefono?' · Tel: '+esc(telTxt(d.telefono)):''}</small></span></div>
+    const vis=(n,f)=>d[f]?`<span class="vis">✓ ${n} ${fmtDate(d[f]).slice(0,5)}</span>`:`<button class="btn sm" data-act="vis${n[0]}" data-id="${esc(d.id)}">+ ${n} visita</button>`;
+    const stTag=vv?`<span class="st" style="--c:var(--roj)">Asignada</span>`:st==='No asignada'?`<span class="st" style="--c:var(--ink)">No asignada</span>`:'';
+    return `<li class="card"><div class="row"><span class="det sm" style="--c:${DETHEX[st]}"></span><span><b>${esc(d.jefe)}</b><small>${esc([d.direccion,d.telefono&&telTxt(d.telefono)].filter(Boolean).join(' · ')||'Sin dirección ni teléfono')}</small></span>${more([['zoomD',d.id,'Ver en el mapa'],['editD',d.id,'Editar'],vv&&['unasD',d.id,'Quitar asignación'],!vv&&st!=='No asignada'&&['noD',d.id,'No asignar'],st==='No asignada'&&['reD',d.id,'Deshacer no asignar'],['delD',d.id,'Borrar',1]])}</div>
     ${d.telefono&&!telOk(d.telefono)?'<div class="out">Revisá el teléfono: código de área sin 0 + número sin 15</div>':''}
-    ${d.notas?'<div class="meta" style="margin-top:4px">'+esc(d.notas)+'</div>':''}
-    <div class="acts">${vv?`<span class="tag" style="--c:var(--roj)">Asignada · ${esc(c.nombre||ccName(c))}</span>`:st==='No asignada'?`<span class="tag" style="--c:var(--ink)">No asignada${d.motivo?' · '+esc(d.motivo):''}</span>`:vis('1ª','visita1')+vis('2ª','visita2')}</div>
-    <div class="acts">${waBtn(d.telefono)}<button class="btn sm" data-act="zoomD" data-id="${esc(d.id)}">Ver</button><button class="btn sm" data-act="editD" data-id="${esc(d.id)}">Editar</button>${vv?`<button class="btn sm pri" data-act="openC" data-id="${esc(c.id)}">Ver construcción</button><button class="btn sm" data-act="unasD" data-id="${esc(d.id)}">Quitar asignación</button>`:st==='No asignada'?`<button class="btn sm" data-act="reD" data-id="${esc(d.id)}">Deshacer no asignar</button>`:`<button class="btn sm pri" data-act="asigD" data-id="${esc(d.id)}">Asignar a construcción</button><button class="btn sm" data-act="noD" data-id="${esc(d.id)}">No asignar</button>`}<button class="btn sm danger" data-act="delD" data-id="${esc(d.id)}">Borrar</button></div></li>`};
-  return `<div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr))">${k(D.length,'detectadas','var(--ros)')}${k(D.filter(d=>d.visita1).length,'con 1ª visita','var(--ama)',1)}${k(D.filter(d=>d.visita2).length,'con 2ª visita','var(--pri)')}${k(cnt('Asignada'),'asignadas','var(--roj)')}</div>
+    ${d.notas||(st==='No asignada'&&d.motivo)||vv?'<div class="meta">'+esc([vv&&'En '+(c.nombre||ccName(c)),st==='No asignada'&&d.motivo,d.notas].filter(Boolean).join(' · '))+'</div>':''}
+    <div class="acts">${stTag}${waBtn(d.telefono)}${vv||st==='No asignada'?'':vis('1ª','visita1')+vis('2ª','visita2')}${vv?`<button class="btn sm" data-act="openC" data-id="${esc(c.id)}">Ver construcción</button>`:st==='No asignada'?'':`<button class="btn sm pri" data-act="asigD" data-id="${esc(d.id)}">Asignar</button>`}</div></li>`};
+  return `<div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr))">${k(D.length,'detectadas','#8a99a8')}${k(D.filter(d=>d.visita1).length,'1ª visita','var(--ama)')}${k(D.filter(d=>d.visita2).length,'2ª visita','var(--pri)')}${k(cnt('Asignada'),'asignadas','var(--roj)')}</div>
   <div class="filt"><input id="detq" type="search" placeholder="Buscar jefa/e de familia" value="${esc(detQ)}" aria-label="Buscar por nombre de jefa o jefe de familia"><select id="detb" aria-label="Filtrar por barrio"><option value="">Todos los barrios</option>${S.barrios.map(b=>`<option value="${esc(b.id)}"${detB===b.id?' selected':''}>${esc(b.nombre)}</option>`).join('')}<option value="-"${detB==='-'?' selected':''}>Sin barrio</option></select></div>
   <div class="chips">${ests.map(e=>`<button class="chip${detFilter===e?' on':''}" data-act="detF" data-id="${e}">${e==='todas'?'Todas':e}${e==='todas'?'':' · '+cnt(e)}</button>`).join('')}</div>
   ${(detQ||detB)&&D.length?`<p class="meta">${plural(list.length,'resultado','resultados')} · <button class="back" style="min-height:0;font-size:14px" data-act="detClear">Limpiar filtros</button></p>`:''}
@@ -609,12 +617,12 @@ function detHtml(){
    :'<div class="empty"><b>Todavía no hay viviendas detectadas.</b><br>Tocá “Marcar vivienda” y después el lugar en el mapa. Cargás jefa/e de familia, teléfono, dirección y las visitas. Cuando se confirma que se construye, la asignás a una construcción.</div>'}`;
 }
 function poiList(bId){const P=S.pois.filter(q=>bId?q.barrioId===bId:!byId(S.barrios,q.barrioId));
-  return P.length?`<ul class="plist">${P.map(q=>{const t=poiT(q.tipo);return `<li><button class="row" data-act="zoomP2" data-id="${esc(q.id)}"><span class="poi sm" style="--c:${t.c}">${t.s}</span><span><b>${esc(q.nombre||q.tipo)}</b>${q.nombre?'<small>'+esc(q.tipo)+'</small>':''}</span></button><button class="btn sm" data-act="editP2" data-id="${esc(q.id)}">Editar</button><button class="btn sm danger" data-act="delP2" data-id="${esc(q.id)}" aria-label="Borrar">✕</button></li>`}).join('')}</ul>`:'<p class="meta">Sin puntos todavía.</p>'}
+  return P.length?`<ul class="plist">${P.map(q=>{const t=poiT(q.tipo);return `<li><button class="row" data-act="zoomP2" data-id="${esc(q.id)}"><span class="poi sm" style="--c:${t.c}">${t.s}</span><span><b>${esc(q.nombre||q.tipo)}</b>${q.nombre?'<small>'+esc(q.tipo)+'</small>':''}</span></button>${more([['editP2',q.id,'Editar'],['delP2',q.id,'Borrar',1]])}</li>`}).join('')}</ul>`:'<p class="meta">Sin puntos todavía.</p>'}
 function barriosHtml(){
   const items=S.barrios.map(b=>{const cs=S.cons.filter(c=>c.barrioId===b.id);const nv=cs.reduce((a,c)=>a+c.viviendas.length,0);
     return `<li class="card"><button class="row" data-act="zoomB" data-id="${esc(b.id)}"><span class="dot" style="background:${okColor(b.color)}"></span><span><b>${esc(b.nombre)}</b><small>${plural(cs.length,'construcción','construcciones')} · ${plural(nv,'vivienda','viviendas')}</small></span></button>
-    <div class="acts"><button class="btn sm" data-act="editB" data-id="${esc(b.id)}">Editar forma</button><button class="btn sm" data-act="datosB" data-id="${esc(b.id)}">Datos</button><button class="btn sm danger" data-act="delB" data-id="${esc(b.id)}">Borrar</button></div>
-    <div class="pois"><div class="sech"><h3>Puntos de interés</h3><button class="btn sm" style="border-color:var(--vio);color:var(--vio)" data-act="newP2" data-id="${esc(b.id)}">+ Punto</button></div>${poiList(b.id)}</div></li>`}).join('');
+    <div class="acts"><button class="btn sm" data-act="newP2" data-id="${esc(b.id)}">+ Punto de interés</button>${more([['zoomB',b.id,'Ver en el mapa'],['datosB',b.id,'Nombre, color y notas'],['editB',b.id,'Editar forma'],['delB',b.id,'Borrar barrio',1]])}</div>
+    ${S.pois.some(q=>q.barrioId===b.id)?'<div class="pois">'+poiList(b.id)+'</div>':''}</li>`}).join('');
   const sinB=S.pois.filter(q=>!byId(S.barrios,q.barrioId));
   return `<div class="bar"><button class="btn pri" data-act="newB">+ Dibujar barrio</button><button class="btn" data-act="impB">Importar KML</button></div>`+
     (S.barrios.length?`<ul class="list">${items}</ul>${sinB.length?'<div class="sech"><h3>Puntos fuera de los barrios</h3></div>'+poiList(''):''}`:`<div class="empty"><b>Todavía no hay barrios.</b><br>Tocá “Dibujar barrio” y marcá el contorno en el mapa haciendo clic en cada esquina; cerrá el polígono volviendo al primer punto. Si ya lo tenés en Google My Maps, exportalo como .kml e importalo.</div>`)+
@@ -690,10 +698,10 @@ function resumenHtml(c){
 }
 function vivHtml(c){
   const vs=c.viviendas.map(v=>{const e=byId(c.escuelas,v.escuelaId);return `<li class="card">${pinOf(c,v)}<div>${jefeH(v)} ${tag(e)}<div class="meta">${plural(num(v.adultos),'adulto','adultos')} · ${plural(num(v.menores),'menor','menores')}</div>${v.detalle?'<div>'+esc(v.detalle)+'</div>':''}${famTxt(v)?'<div class="meta">'+famTxt(v)+'</div>':''}<div class="meta">${esc(modTxt(v))}${v.jcs.length?' · JC: '+esc(v.jcs.join(', ')):''}</div>${v.cuads.length?'<div class="meta">Cuadrilla: '+esc(v.cuads.join(', '))+'</div>':''}${(d=>d&&d.direccion?'<div class="meta">'+esc(d.direccion)+'</div>':'')(S.dets.find(d=>d.viviendaId===v.id))}${isOut(c,v)?'<div class="out">Está fuera del contorno del barrio</div>':''}</div>
-    <div class="acts"><button class="btn sm" data-act="zoomV" data-id="${esc(v.id)}">Ver</button><button class="btn sm" data-act="editV" data-id="${esc(v.id)}">Editar</button><button class="btn sm danger" data-act="delV" data-id="${esc(v.id)}">Borrar</button></div></li>`}).join('');
+    <div class="acts"><button class="btn sm" data-act="editV" data-id="${esc(v.id)}">Editar</button>${more([['zoomV',v.id,'Ver en el mapa'],['relevar',v.id,'Relevar terreno'],['delV',v.id,'Borrar vivienda',1]])}</div></li>`}).join('');
   const escs=c.escuelas.map(e=>{const nv=c.viviendas.filter(v=>v.escuelaId===e.id).length;const gente=c.equipo.filter(q=>q.escuelaId===e.id).map(q=>q.nombre);
     return `<li class="card"><div class="row"><span class="dot" style="background:${e.color}"></span><span><b>${esc(e.nombre)}</b><small>${plural(nv,'vivienda','viviendas')}${gente.length?' · '+esc(gente.join(', ')):''}</small></span></div>
-    <div class="acts"><button class="btn sm" data-act="editE" data-id="${esc(e.id)}">Editar</button><button class="btn sm danger" data-act="delE" data-id="${esc(e.id)}">Borrar</button></div></li>`}).join('');
+    <div class="acts">${more([['editE',e.id,'Editar'],['delE',e.id,'Borrar escuela',1]])}</div></li>`}).join('');
   return `<div class="sech" style="margin-top:4px"><h3>Escuelas</h3><button class="btn sm" data-act="addE">+ Escuela</button></div>
   ${escs?`<ul class="list">${escs}</ul>`:'<div class="empty">Si la construcción se divide en escuelas (por ejemplo naranja y violeta), creálas acá y después asignales viviendas y equipo.</div>'}
   <div class="sech"><h3>Viviendas</h3></div>
@@ -701,7 +709,7 @@ function vivHtml(c){
 }
 function equipoHtml(c){
   const eq=ROLES.map(r=>{const ps=c.equipo.filter(q=>q.rol===r);if(!ps.length)return '';
-    return `<h4>${ROLES_PL[r]}</h4><ul class="ppl">${ps.map(q=>`<li><span><b>${esc(q.nombre)}</b> ${tag(byId(c.escuelas,q.escuelaId))}</span><span class="acts"><button class="btn sm" data-act="editP" data-id="${esc(q.id)}">Editar</button><button class="btn sm danger" data-act="delP" data-id="${esc(q.id)}">Quitar</button></span></li>`).join('')}</ul>`}).join('');
+    return `<h4>${ROLES_PL[r]}</h4><ul class="ppl">${ps.map(q=>`<li><span><b>${esc(q.nombre)}</b> ${tag(byId(c.escuelas,q.escuelaId))}</span><span class="acts">${more([['editP',q.id,'Editar'],['delP',q.id,'Quitar del equipo',1]])}</span></li>`).join('')}</ul>`}).join('');
   return `<div class="sech"><h3>Equipo</h3><button class="btn sm pri" data-act="addP">+ Personas</button></div>
   ${eq||'<div class="empty">Cargá jefatura de trabajo, jefas/es de escuela, monitoras/es, logística, intendencia y referentes de modalidad. Los JC y cuadrilleros se cargan en cada vivienda.</div>'}`;
 }
@@ -712,9 +720,9 @@ function logHtml(c){
     const falta=c.viviendas.filter(v=>!k.orden.includes(v.id)).length;
     return `<li class="card"><div class="row"><span class="dot" style="background:${k.color}"></span><span><b>${esc(k.nombre)}</b><small>${plural(k.orden.length,'parada','paradas')}${falta?' · faltan '+falta:''}${k.camino.length>1?' · camino dibujado':''}</small></span></div>${k.notas?'<div class="meta">'+esc(k.notas)+'</div>':''}
       ${st?`<ol class="stops">${st}</ol>`:''}
-      <div class="acts"><button class="btn sm pri" data-act="rutaK" data-id="${esc(k.id)}">${k.orden.length?'Agregar paradas':'Armar recorrido'}</button><button class="btn sm" data-act="caminoK" data-id="${esc(k.id)}">${k.camino.length>1?'Redibujar camino':'Dibujar camino'}</button>${k.camino.length>1?`<button class="btn sm" data-act="delCam" data-id="${esc(k.id)}">Quitar camino</button>`:''}<button class="btn sm" data-act="editK" data-id="${esc(k.id)}">Editar</button><button class="btn sm danger" data-act="delK" data-id="${esc(k.id)}">Borrar</button></div></li>`}).join('');
+      <div class="acts"><button class="btn sm pri" data-act="rutaK" data-id="${esc(k.id)}">${k.orden.length?'Agregar paradas':'Armar recorrido'}</button><button class="btn sm" data-act="caminoK" data-id="${esc(k.id)}">${k.camino.length>1?'Redibujar camino':'Dibujar camino'}</button>${more([k.camino.length>1&&['delCam',k.id,'Quitar camino'],['editK',k.id,'Editar camión'],['delK',k.id,'Borrar camión',1]])}</div></li>`}).join('');
   const ts=lg.trabas.map(t=>`<li class="card"><div class="row"><span class="dot" style="background:#d00000"></span><span><b>${esc(t.tipo)}</b><small>${t.pts.length>1?'Tramo':'Punto'}${t.nota?' · '+esc(t.nota):''}</small></span></div>
-    <div class="acts"><button class="btn sm" data-act="zoomT" data-id="${esc(t.id)}">Ver</button><button class="btn sm" data-act="editT" data-id="${esc(t.id)}">Editar</button><button class="btn sm danger" data-act="delT" data-id="${esc(t.id)}">Borrar</button></div></li>`).join('');
+    <div class="acts">${more([['zoomT',t.id,'Ver en el mapa'],['editT',t.id,'Editar'],['delT',t.id,'Borrar',1]])}</div></li>`).join('');
   return `<div class="sech"><h3>Acopio</h3><span class="acts" style="margin:0">${lg.acopio?'<button class="btn sm danger" data-act="delAcopio">Quitar</button>':''}<button class="btn sm" data-act="setAcopio">${lg.acopio?'Mover':'Marcar en el mapa'}</button></span></div>
   <p class="meta">Dónde arrancan o descargan los camiones. El recorrido se dibuja desde ahí.</p>
   <div class="sech"><h3>Camiones</h3><button class="btn sm pri" data-act="addK">+ Camión</button></div>
@@ -893,6 +901,7 @@ $('#fGeo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
 
 /* ---------- acciones ---------- */
 document.addEventListener('click',async e=>{
+  document.querySelectorAll('details.more[open]').forEach(x=>{if(!x.contains(e.target)||e.target.closest('[data-act]'))x.open=false});
   const t=e.target.closest('[data-act]');if(!t)return;
   const a=t.dataset.act,id=t.dataset.id;const c=sel&&byId(S.cons,sel);
   if(t.closest('.menu'))$('#menu').open=false;
